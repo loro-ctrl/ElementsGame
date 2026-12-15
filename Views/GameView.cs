@@ -21,15 +21,26 @@ public partial class GameView : Window
     private readonly HashSet<Key> _pressedKeys = new();
     private readonly Stopwatch _stopwatch = new();
 
-    private bool _renderingStarted;
+    private readonly int _level;
 
-    public GameView()
+    private bool _renderingStarted;
+    private bool _victoryShown;
+
+    public GameView() : this(1)
+    {
+    }
+
+    public GameView(int level)
     {
         InitializeComponent();
 
+        _level = Math.Clamp(level, 1, 3);
+
         DataContext = new GameViewModel();
 
-        _gameMap = new GameMap();
+        Title = $"Elements: Two Souls — Level {_level}";
+
+        _gameMap = new GameMap(_level);
 
         _mapRenderer = new MapRenderer(GameCanvas);
         _mapRenderer.Draw(_gameMap);
@@ -37,7 +48,8 @@ public partial class GameView : Window
         _gameEngine = new GameEngine(_gameMap);
 
         _playerRenderer = new PlayerRenderer(
-            GameCanvas, _gameMap);
+            GameCanvas,
+            _gameMap);
 
         UpdateVisuals();
 
@@ -68,6 +80,11 @@ public partial class GameView : Window
         _gameEngine.Update(_pressedKeys, deltaTime);
 
         UpdateVisuals();
+
+        if (_gameEngine.GameCompleted && !_victoryShown)
+        {
+            ShowVictoryScreen();
+        }
     }
 
     private void UpdateVisuals()
@@ -81,6 +98,59 @@ public partial class GameView : Window
             _gameMap.Doors,
             _gameEngine.AllCrystalsCollected,
             _gameEngine.GameCompleted);
+    }
+
+    private void ShowVictoryScreen()
+    {
+        _victoryShown = true;
+
+        _pressedKeys.Clear();
+
+        VictoryOverlay.Visibility = Visibility.Visible;
+
+        if (_level < 3)
+        {
+            VictoryTitle.Text = $"LEVEL {_level} COMPLETED!";
+            VictoryDescription.Text =
+                "Оба героя добрались до своих дверей!\nОтличная работа!";
+
+            NextLevelButton.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            VictoryTitle.Text = "GAME COMPLETED!";
+            VictoryDescription.Text =
+                "Вы прошли все три уровня!\nElements: Two Souls завершена!";
+
+            NextLevelButton.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void RestartButton_Click(object sender, RoutedEventArgs e)
+    {
+        OpenLevel(_level);
+    }
+
+    private void NextLevelButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_level < 3)
+        {
+            OpenLevel(_level + 1);
+        }
+    }
+
+    private void ExitButton_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void OpenLevel(int level)
+    {
+        GameView newWindow = new GameView(level);
+
+        newWindow.Show();
+
+        Close();
     }
 
     private void OnKeyDown(object sender, KeyEventArgs e)

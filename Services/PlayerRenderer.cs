@@ -19,7 +19,7 @@ public class PlayerRenderer
     private readonly ImageSource[] _fireJumpDown;
 
     private readonly ImageSource[] _waterIdle;
-    private readonly ImageSource[] _waterWalk;
+    private readonly ImageSource[] _waterRun;
     private readonly ImageSource[] _waterJumpUp;
     private readonly ImageSource[] _waterJumpDown;
 
@@ -29,9 +29,6 @@ public class PlayerRenderer
     private readonly ImageSource _lockedDoorImage;
     private readonly ImageSource _closedDoorImage;
     private readonly ImageSource _openDoorImage;
-
-    private bool _fireFacingLeft;
-    private bool _waterFacingLeft;
 
     private readonly List<Image> _crystalShapes = new();
     private readonly List<Image> _doorShapes = new();
@@ -50,133 +47,58 @@ public class PlayerRenderer
     private const double DoorVisualWidth = 48;
     private const double DoorVisualHeight = 64;
 
+    private double _animationTime;
+
     public PlayerRenderer(Canvas canvas, GameMap map)
     {
-        // Загружаем анимации Огня
-        _fireIdle = LoadFrames(
-            "characters/fire/01_idle", "idle", 8);
+        _fireIdle = LoadFrames("characters/fire/01_idle", "idle_", 8);
+        _fireRun = LoadFrames("characters/fire/02_run", "run_", 8);
+        _fireJumpUp = LoadFrames("characters/fire/03_jump_up", "jump_up_", 3);
+        _fireJumpDown = LoadFrames("characters/fire/03_jump_down", "jump_down_", 3);
 
-        _fireRun = LoadFrames(
-            "characters/fire/02_run", "run", 8);
+        _waterIdle = LoadFrames("characters/water/01_idle", "idle_", 8);
+        _waterRun = LoadFrames("characters/water/02_walk", "walk_", 10);
+        _waterJumpUp = LoadFrames("characters/water/04_j_up", "j_up_", 3);
+        _waterJumpDown = LoadFrames("characters/water/05_j_down", "j_down_", 3);
 
-        _fireJumpUp = LoadFrames(
-            "characters/fire/03_jump_up", "jump_up", 3);
+        _fireCrystalImage = SpriteLoader.Load("collectibles/gem_red.png");
+        _waterCrystalImage = SpriteLoader.Load("collectibles/gem_green.png");
 
-        _fireJumpDown = LoadFrames(
-            "characters/fire/03_jump_down", "jump_down", 3);
+        _lockedDoorImage = SpriteLoader.Load("doors/door_locked.png");
+        _closedDoorImage = SpriteLoader.Load("doors/door_closed.png");
+        _openDoorImage = SpriteLoader.Load("doors/door_open.png");
 
-        // Загружаем анимации Воды
-        _waterIdle = LoadFrames(
-            "characters/water/01_idle", "idle", 8);
-
-        _waterWalk = LoadFrames(
-            "characters/water/02_walk", "walk", 10);
-
-        _waterJumpUp = LoadFrames(
-            "characters/water/04_j_up", "j_up", 3);
-
-        _waterJumpDown = LoadFrames(
-            "characters/water/05_j_down", "j_down", 3);
-
-        // Загружаем текстуры кристаллов
-        _fireCrystalImage = SpriteLoader.Load(
-            "collectibles/gem_red.png");
-
-        _waterCrystalImage = SpriteLoader.Load(
-            "collectibles/gem_green.png");
-
-        // Загружаем текстуры дверей
-        _lockedDoorImage = SpriteLoader.Load(
-            "doors/door_locked.png");
-
-        _closedDoorImage = SpriteLoader.Load(
-            "doors/door_closed.png");
-
-        _openDoorImage = SpriteLoader.Load(
-            "doors/door_open.png");
-
-        // Создаём изображения персонажей
         _fireShape = CreateSprite(SpriteWidth, SpriteHeight);
         _waterShape = CreateSprite(SpriteWidth, SpriteHeight);
 
-        canvas.Children.Add(_fireShape);
-        canvas.Children.Add(_waterShape);
-
-        // Создаём двери
-        foreach (Door door in map.Doors)
-        {
-            Image doorShape = CreateSprite(
-                DoorVisualWidth,
-                DoorVisualHeight);
-
-            doorShape.Source = _lockedDoorImage;
-
-            _doorShapes.Add(doorShape);
-            canvas.Children.Add(doorShape);
-
-            Canvas.SetLeft(
-                doorShape,
-                door.X - (DoorVisualWidth - Door.Width) / 2);
-
-            Canvas.SetTop(
-                doorShape,
-                door.Y - (DoorVisualHeight - Door.Height));
-        }
-
-        // Создаём кристаллы
-        foreach (Crystal crystal in map.Crystals)
-        {
-            Image crystalShape = CreateSprite(
-                CrystalWidth,
-                CrystalHeight);
-
-            crystalShape.Source =
-                crystal.Type == CrystalType.Fire
-                    ? _fireCrystalImage
-                    : _waterCrystalImage;
-
-            _crystalShapes.Add(crystalShape);
-            canvas.Children.Add(crystalShape);
-        }
-
-        // Счётчик Огня
         _fireCounter = new TextBlock
         {
-            Text = "Огонь: 0",
-            Foreground = Brushes.OrangeRed,
             FontSize = 16,
-            FontWeight = FontWeights.Bold
+            FontWeight = FontWeights.Bold,
+            Foreground = Brushes.OrangeRed
         };
 
-        // Счётчик Воды
         _waterCounter = new TextBlock
         {
-            Text = "Вода: 0",
-            Foreground = Brushes.DeepSkyBlue,
             FontSize = 16,
-            FontWeight = FontWeights.Bold
+            FontWeight = FontWeights.Bold,
+            Foreground = Brushes.DeepSkyBlue
         };
 
-        // Статус сбора кристаллов
         _statusText = new TextBlock
         {
-            Text = "Соберите все кристаллы!",
-            Foreground = Brushes.White,
-            FontSize = 14,
-            FontWeight = FontWeights.Bold
+            FontSize = 16,
+            FontWeight = FontWeights.Bold,
+            Foreground = Brushes.White
         };
 
-        // Сообщение о победе
         _completionText = new TextBlock
         {
-            Text = "УРОВЕНЬ ПРОЙДЕН!",
-            Foreground = Brushes.White,
-            Background = new SolidColorBrush(
-                Color.FromArgb(230, 20, 25, 35)),
-            FontSize = 24,
+            Text = "LEVEL COMPLETED!",
+            FontSize = 32,
             FontWeight = FontWeights.Bold,
-            Padding = new Thickness(15),
-            Visibility = Visibility.Hidden
+            Foreground = Brushes.Gold,
+            Visibility = Visibility.Collapsed
         };
 
         canvas.Children.Add(_fireCounter);
@@ -184,46 +106,59 @@ public class PlayerRenderer
         canvas.Children.Add(_statusText);
         canvas.Children.Add(_completionText);
 
-        Canvas.SetLeft(_fireCounter, 12);
+        Canvas.SetLeft(_fireCounter, 15);
         Canvas.SetTop(_fireCounter, 10);
 
-        Canvas.SetLeft(_waterCounter, 130);
-        Canvas.SetTop(_waterCounter, 10);
+        Canvas.SetLeft(_waterCounter, 15);
+        Canvas.SetTop(_waterCounter, 35);
 
-        Canvas.SetLeft(_statusText, 280);
-        Canvas.SetTop(_statusText, 12);
+        Canvas.SetLeft(_statusText, 15);
+        Canvas.SetTop(_statusText, 65);
 
         Canvas.SetLeft(_completionText, 250);
         Canvas.SetTop(_completionText, 200);
+
+        foreach (Door door in map.Doors)
+        {
+            Image doorShape = CreateSprite(DoorVisualWidth, DoorVisualHeight);
+            _doorShapes.Add(doorShape);
+            canvas.Children.Add(doorShape);
+        }
+
+        foreach (Crystal crystal in map.Crystals)
+        {
+            Image crystalShape = CreateSprite(CrystalWidth, CrystalHeight);
+            _crystalShapes.Add(crystalShape);
+            canvas.Children.Add(crystalShape);
+        }
+
+        canvas.Children.Add(_fireShape);
+        canvas.Children.Add(_waterShape);
+
+        Panel.SetZIndex(_fireShape, 10);
+        Panel.SetZIndex(_waterShape, 10);
     }
 
-    private static ImageSource[] LoadFrames(
-        string folder,
-        string prefix,
-        int count)
+    private static ImageSource[] LoadFrames(string folder, string prefix, int count)
     {
         ImageSource[] frames = new ImageSource[count];
 
         for (int i = 0; i < count; i++)
         {
-            string path = $"{folder}/{prefix}_{i + 1}.png";
-            frames[i] = SpriteLoader.Load(path);
+            frames[i] = SpriteLoader.Load($"{folder}/{prefix}{i + 1}.png");
         }
 
         return frames;
     }
 
-    private static Image CreateSprite(
-        double width,
-        double height)
+    private static Image CreateSprite(double width, double height)
     {
         Image image = new Image
         {
             Width = width,
             Height = height,
             Stretch = Stretch.Uniform,
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            RenderTransform = new ScaleTransform(1, 1)
+            SnapsToDevicePixels = true
         };
 
         RenderOptions.SetBitmapScalingMode(
@@ -231,69 +166,6 @@ public class PlayerRenderer
             BitmapScalingMode.NearestNeighbor);
 
         return image;
-    }
-
-    private static ImageSource GetFrame(
-        ImageSource[] frames,
-        int frameDuration)
-    {
-        long frameNumber =
-            Environment.TickCount64 / frameDuration;
-
-        int index = (int)(frameNumber % frames.Length);
-
-        return frames[index];
-    }
-
-    private void UpdateSprite(
-        Image image,
-        Player player,
-        ImageSource[] idle,
-        ImageSource[] movement,
-        ImageSource[] jumpUp,
-        ImageSource[] jumpDown,
-        ref bool facingLeft)
-    {
-        // Запоминаем направление движения
-        if (player.VelocityX < -1)
-            facingLeft = true;
-        else if (player.VelocityX > 1)
-            facingLeft = false;
-
-        // Выбираем нужную анимацию
-        ImageSource currentFrame;
-
-        if (!player.IsOnGround)
-        {
-            if (player.VelocityY < 0)
-                currentFrame = GetFrame(jumpUp, 150);
-            else
-                currentFrame = GetFrame(jumpDown, 150);
-        }
-        else if (Math.Abs(player.VelocityX) > 1)
-        {
-            currentFrame = GetFrame(movement, 100);
-        }
-        else
-        {
-            currentFrame = GetFrame(idle, 200);
-        }
-
-        image.Source = currentFrame;
-
-        // Отражаем персонажа при движении влево
-        image.RenderTransform = new ScaleTransform(
-            facingLeft ? -1 : 1,
-            1);
-
-        // Сохраняем индивидуальную калибровку персонажей
-        Canvas.SetLeft(
-            image,
-            player.X - (SpriteWidth - 24) / 2);
-
-        Canvas.SetTop(
-            image,
-            player.Y - (SpriteHeight - 28) + 80);
     }
 
     public void Update(
@@ -306,34 +178,92 @@ public class PlayerRenderer
         bool allCrystalsCollected,
         bool gameCompleted)
     {
-        // Анимация персонажа Огня
-        UpdateSprite(
+        _animationTime += 0.016;
+
+        UpdatePlayer(
             _fireShape,
             firePlayer,
             _fireIdle,
             _fireRun,
             _fireJumpUp,
-            _fireJumpDown,
-            ref _fireFacingLeft);
+            _fireJumpDown);
 
-        // Анимация персонажа Воды
-        UpdateSprite(
+        UpdatePlayer(
             _waterShape,
             waterPlayer,
             _waterIdle,
-            _waterWalk,
+            _waterRun,
             _waterJumpUp,
-            _waterJumpDown,
-            ref _waterFacingLeft);
+            _waterJumpDown);
 
-        // Кристаллы
+        UpdateCrystals(crystals);
+        UpdateDoors(doors, allCrystalsCollected);
+
+        _fireCounter.Text = $"Fire crystals: {fireCount}";
+        _waterCounter.Text = $"Water crystals: {waterCount}";
+
+        _statusText.Text = allCrystalsCollected
+            ? "Both players: reach your doors!"
+            : "Collect all crystals!";
+
+        _completionText.Visibility = gameCompleted
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+    private void UpdatePlayer(
+        Image image,
+        Player player,
+        ImageSource[] idle,
+        ImageSource[] run,
+        ImageSource[] jumpUp,
+        ImageSource[] jumpDown)
+    {
+        ImageSource[] frames;
+
+        if (!player.IsOnGround)
+        {
+            frames = player.VelocityY < 0 ? jumpUp : jumpDown;
+        }
+        else if (Math.Abs(player.VelocityX) > 1)
+        {
+            frames = run;
+        }
+        else
+        {
+            frames = idle;
+        }
+
+        int frameIndex = (int)(_animationTime * 10) % frames.Length;
+        image.Source = frames[frameIndex];
+
+        image.RenderTransformOrigin = new Point(0.5, 0.5);
+        image.RenderTransform = new ScaleTransform(
+            player.VelocityX < -1 ? -1 : 1,
+            1);
+
+        Canvas.SetLeft(
+            image,
+            player.X - (SpriteWidth - 24) / 2);
+
+        Canvas.SetTop(
+            image,
+            player.Y - (SpriteHeight - 28) + 80);
+    }
+
+    private void UpdateCrystals(IReadOnlyList<Crystal> crystals)
+    {
         for (int i = 0; i < crystals.Count; i++)
         {
             Crystal crystal = crystals[i];
             Image shape = _crystalShapes[i];
 
+            shape.Source = crystal.Type == CrystalType.Fire
+                ? _fireCrystalImage
+                : _waterCrystalImage;
+
             shape.Visibility = crystal.IsCollected
-                ? Visibility.Hidden
+                ? Visibility.Collapsed
                 : Visibility.Visible;
 
             Canvas.SetLeft(
@@ -344,38 +274,31 @@ public class PlayerRenderer
                 shape,
                 crystal.Y - (CrystalHeight - Crystal.Size) / 2);
         }
+    }
 
-        // Двери
+    private void UpdateDoors(
+        IReadOnlyList<Door> doors,
+        bool allCrystalsCollected)
+    {
         for (int i = 0; i < doors.Count; i++)
         {
             Door door = doors[i];
             Image shape = _doorShapes[i];
 
             if (door.IsReached)
-            {
                 shape.Source = _openDoorImage;
-            }
             else if (allCrystalsCollected)
-            {
                 shape.Source = _closedDoorImage;
-            }
             else
-            {
                 shape.Source = _lockedDoorImage;
-            }
+
+            Canvas.SetLeft(
+                shape,
+                door.X - (DoorVisualWidth - Door.Width) / 2);
+
+            Canvas.SetTop(
+                shape,
+                door.Y - (DoorVisualHeight - Door.Height) + 2);
         }
-
-        // Счётчики
-        _fireCounter.Text = $"Огонь: {fireCount}";
-        _waterCounter.Text = $"Вода: {waterCount}";
-
-        _statusText.Text = allCrystalsCollected
-            ? "Кристаллы собраны! Идите к дверям!"
-            : $"Соберите все кристаллы: {fireCount + waterCount}/{crystals.Count}";
-
-        // Победа
-        _completionText.Visibility = gameCompleted
-            ? Visibility.Visible
-            : Visibility.Hidden;
     }
 }
