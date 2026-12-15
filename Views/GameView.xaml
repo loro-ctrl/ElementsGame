@@ -34,10 +34,15 @@
                 CornerRadius="8">
 
             <Viewbox Stretch="Uniform">
-                <Canvas x:Name="GameCanvas"
-                        Width="800"
-                        Height="480"
-                        Background="#252B38"/>
+				<Grid Width="800" Height="480">
+					<Image Source="/Resources/Sprites/background/cave_wall_bg.png"
+						   Stretch="Fill"
+						   RenderOptions.BitmapScalingMode="NearestNeighbor" />
+
+					<Canvas x:Name="GameCanvas"
+							Width="800"
+							Height="480" />
+				</Grid>
             </Viewbox>
 
         </Border>

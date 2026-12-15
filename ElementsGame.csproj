@@ -10,6 +10,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Resources\Sprites\**\*.png" />
+    <Resource Remove="Resources\Sprites\**\*.png" />
+    <Content Include="Resources\Sprites\**\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="ReactiveUI.Wpf" Version="20.1.63" />
   </ItemGroup>
 
