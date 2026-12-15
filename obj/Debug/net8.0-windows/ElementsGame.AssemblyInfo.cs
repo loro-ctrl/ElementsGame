@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ElementsGame")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a36224987d7fb6029c0b1c3ac7e7afeb5ca18bea")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4a96ab8ebe014996619d6bb98a6af0291c3c3513")]
 [assembly: System.Reflection.AssemblyProductAttribute("ElementsGame")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ElementsGame")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
