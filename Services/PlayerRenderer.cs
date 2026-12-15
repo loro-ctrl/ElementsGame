@@ -1,9 +1,9 @@
 ﻿
 using System.Collections.Generic;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using System.Windows;
 using ElementsGame.Models;
 
 namespace ElementsGame.Services;
@@ -14,21 +14,41 @@ public class PlayerRenderer
     private readonly Rectangle _waterShape;
 
     private readonly List<Polygon> _crystalShapes = new();
+    private readonly List<Rectangle> _doorShapes = new();
 
     private readonly TextBlock _fireCounter;
     private readonly TextBlock _waterCounter;
+    private readonly TextBlock _statusText;
+    private readonly TextBlock _completionText;
 
     public PlayerRenderer(Canvas canvas, GameMap map)
     {
-        // Персонаж Огня
-        _fireShape = CreateShape(
-            Color.FromRgb(255, 95, 55));
+        // Создаём двери
+        foreach (Door door in map.Doors)
+        {
+            Color doorColor = door.Type == CrystalType.Fire
+                ? Color.FromRgb(255, 75, 55)
+                : Color.FromRgb(65, 165, 255);
 
-        // Персонаж Воды
-        _waterShape = CreateShape(
-            Color.FromRgb(65, 165, 255));
+            Rectangle doorShape = new Rectangle
+            {
+                Width = Door.Width,
+                Height = Door.Height,
+                Fill = new SolidColorBrush(
+                    Color.FromArgb(100, 40, 40, 40)),
+                Stroke = new SolidColorBrush(doorColor),
+                StrokeThickness = 3
+            };
 
-        // Создаём изображения кристаллов
+            _doorShapes.Add(doorShape);
+
+            canvas.Children.Add(doorShape);
+
+            Canvas.SetLeft(doorShape, door.X);
+            Canvas.SetTop(doorShape, door.Y);
+        }
+
+        // Создаём кристаллы
         foreach (Crystal crystal in map.Crystals)
         {
             Polygon shape = new Polygon
@@ -70,8 +90,32 @@ public class PlayerRenderer
             FontWeight = FontWeights.Bold
         };
 
+        // Статус сбора кристаллов
+        _statusText = new TextBlock
+        {
+            Text = "Соберите все кристаллы!",
+            Foreground = Brushes.White,
+            FontSize = 14,
+            FontWeight = FontWeights.Bold
+        };
+
+        // Сообщение о победе
+        _completionText = new TextBlock
+        {
+            Text = "УРОВЕНЬ ПРОЙДЕН!",
+            Foreground = Brushes.White,
+            Background = new SolidColorBrush(
+                Color.FromArgb(230, 20, 25, 35)),
+            FontSize = 24,
+            FontWeight = FontWeights.Bold,
+            Padding = new Thickness(15),
+            Visibility = Visibility.Hidden
+        };
+
         canvas.Children.Add(_fireCounter);
         canvas.Children.Add(_waterCounter);
+        canvas.Children.Add(_statusText);
+        canvas.Children.Add(_completionText);
 
         Canvas.SetLeft(_fireCounter, 12);
         Canvas.SetTop(_fireCounter, 10);
@@ -79,7 +123,19 @@ public class PlayerRenderer
         Canvas.SetLeft(_waterCounter, 130);
         Canvas.SetTop(_waterCounter, 10);
 
-        // Персонажей добавляем поверх кристаллов
+        Canvas.SetLeft(_statusText, 280);
+        Canvas.SetTop(_statusText, 12);
+
+        Canvas.SetLeft(_completionText, 250);
+        Canvas.SetTop(_completionText, 200);
+
+        // Персонажи поверх остальных объектов
+        _fireShape = CreateShape(
+            Color.FromRgb(255, 95, 55));
+
+        _waterShape = CreateShape(
+            Color.FromRgb(65, 165, 255));
+
         canvas.Children.Add(_fireShape);
         canvas.Children.Add(_waterShape);
     }
@@ -101,16 +157,19 @@ public class PlayerRenderer
         Player waterPlayer,
         IReadOnlyList<Crystal> crystals,
         int fireCount,
-        int waterCount)
+        int waterCount,
+        IReadOnlyList<Door> doors,
+        bool allCrystalsCollected,
+        bool gameCompleted)
     {
-        // Обновляем позиции персонажей
+        // Персонажи
         Canvas.SetLeft(_fireShape, firePlayer.X);
         Canvas.SetTop(_fireShape, firePlayer.Y);
 
         Canvas.SetLeft(_waterShape, waterPlayer.X);
         Canvas.SetTop(_waterShape, waterPlayer.Y);
 
-        // Обновляем видимость кристаллов
+        // Кристаллы
         for (int i = 0; i < crystals.Count; i++)
         {
             Crystal crystal = crystals[i];
@@ -124,8 +183,38 @@ public class PlayerRenderer
             Canvas.SetTop(shape, crystal.Y);
         }
 
-        // Обновляем счётчики
+        // Двери
+        for (int i = 0; i < doors.Count; i++)
+        {
+            Door door = doors[i];
+            Rectangle shape = _doorShapes[i];
+
+            Color doorColor = door.Type == CrystalType.Fire
+                ? Color.FromRgb(255, 75, 55)
+                : Color.FromRgb(65, 165, 255);
+
+            shape.Fill = new SolidColorBrush(
+                allCrystalsCollected
+                    ? Color.FromArgb(180, 40, 40, 40)
+                    : Color.FromArgb(100, 20, 20, 20));
+
+            shape.Stroke = new SolidColorBrush(
+                door.IsReached
+                    ? Colors.LimeGreen
+                    : doorColor);
+        }
+
+        // Счётчики
         _fireCounter.Text = $"Огонь: {fireCount}";
         _waterCounter.Text = $"Вода: {waterCount}";
+
+        _statusText.Text = allCrystalsCollected
+            ? "Кристаллы собраны! Идите к дверям!"
+            : $"Соберите все кристаллы: {fireCount + waterCount}/{crystals.Count}";
+
+        // Победа
+        _completionText.Visibility = gameCompleted
+            ? Visibility.Visible
+            : Visibility.Hidden;
     }
 }

@@ -17,6 +17,22 @@ public class GameEngine
     public int FireCrystalsCollected { get; private set; }
     public int WaterCrystalsCollected { get; private set; }
 
+    public bool AllCrystalsCollected
+    {
+        get
+        {
+            foreach (Crystal crystal in _map.Crystals)
+            {
+                if (!crystal.IsCollected)
+                    return false;
+            }
+
+            return true;
+        }
+    }
+
+    public bool GameCompleted { get; private set; }
+
     private const float FireStartX = 64f;
     private const float FireStartY = 420f;
 
@@ -43,6 +59,9 @@ public class GameEngine
 
     public void Update(HashSet<Key> pressedKeys, float deltaTime)
     {
+        if (GameCompleted)
+            return;
+
         bool fireJumpPressed =
             pressedKeys.Contains(FirePlayer.JumpKey) &&
             !_previousKeys.Contains(FirePlayer.JumpKey);
@@ -56,6 +75,8 @@ public class GameEngine
 
         CollectCrystals(FirePlayer, CrystalType.Fire);
         CollectCrystals(WaterPlayer, CrystalType.Water);
+
+        CheckDoors();
 
         _previousKeys.Clear();
 
@@ -125,7 +146,7 @@ public class GameEngine
             player.VelocityY = 0;
         }
 
-        // Проверяем опасные поверхности
+        // Проверка опасных поверхностей
         if (IsTouchingHazard(player))
         {
             RespawnPlayer(player);
@@ -222,7 +243,6 @@ public class GameEngine
         player.IsOnGround = true;
     }
 
-    // Сбор кристаллов подходящим персонажем
     private void CollectCrystals(Player player, CrystalType type)
     {
         foreach (Crystal crystal in _map.Crystals)
@@ -246,5 +266,46 @@ public class GameEngine
             else
                 WaterCrystalsCollected++;
         }
+    }
+
+    // Проверяем достижение дверей
+    private void CheckDoors()
+    {
+        // Двери закрыты, пока не собраны все кристаллы
+        if (!AllCrystalsCollected)
+            return;
+
+        foreach (Door door in _map.Doors)
+        {
+            if (door.IsReached)
+                continue;
+
+            Player player = door.Type == CrystalType.Fire
+                ? FirePlayer
+                : WaterPlayer;
+
+            bool intersects =
+                player.X < door.X + Door.Width &&
+                player.X + player.Width > door.X &&
+                player.Y < door.Y + Door.Height &&
+                player.Y + player.Height > door.Y;
+
+            if (intersects)
+                door.IsReached = true;
+        }
+
+        bool fireReached = false;
+        bool waterReached = false;
+
+        foreach (Door door in _map.Doors)
+        {
+            if (door.Type == CrystalType.Fire && door.IsReached)
+                fireReached = true;
+
+            if (door.Type == CrystalType.Water && door.IsReached)
+                waterReached = true;
+        }
+
+        GameCompleted = fireReached && waterReached;
     }
 }

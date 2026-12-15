@@ -36,8 +36,8 @@ public partial class GameView : Window
 
         _gameEngine = new GameEngine(_gameMap);
 
-        // Передаём карту, чтобы отрисовщик знал о кристаллах
-        _playerRenderer = new PlayerRenderer(GameCanvas, _gameMap);
+        _playerRenderer = new PlayerRenderer(
+            GameCanvas, _gameMap);
 
         UpdateVisuals();
 
@@ -77,7 +77,10 @@ public partial class GameView : Window
             _gameEngine.WaterPlayer,
             _gameMap.Crystals,
             _gameEngine.FireCrystalsCollected,
-            _gameEngine.WaterCrystalsCollected);
+            _gameEngine.WaterCrystalsCollected,
+            _gameMap.Doors,
+            _gameEngine.AllCrystalsCollected,
+            _gameEngine.GameCompleted);
     }
 
     private void OnKeyDown(object sender, KeyEventArgs e)
