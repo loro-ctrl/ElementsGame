@@ -1,119 +1,26 @@
 {
   "version": 2,
-  "dgSpecHash": "QG7fPByD25uROCextJiM77zU68wAhEHNrBTvi9CSysyqmVxFmXrpnXUzUL8p1P9lrCRcDJuEe6sh8V9/zkRbyg==",
+  "dgSpecHash": "E4/k5VaQZvkVbK2iaHyRhIMueJ/1HjRoO7xo9T1p3bm8Bx6fB84bkxpACXsCROzuOJoKepm2Chsjl7suzhi5VA==",
   "success": true,
   "projectFilePath": "C:\\Users\\Boris\\source\\repos\\ElementsGame\\ElementsGame\\ElementsGame.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Boris\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\11.0.0\\microsoft.bcl.asyncinterfaces.11.0.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\microsoft.bcl.timeprovider\\11.0.0\\microsoft.bcl.timeprovider.11.0.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui\\28.1.0\\reactiveui.28.1.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui.binding\\12.2.0\\reactiveui.binding.12.2.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui.core\\28.1.0\\reactiveui.core.28.1.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui.disposables\\10.4.0\\reactiveui.disposables.10.4.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui.primitives\\10.4.0\\reactiveui.primitives.10.4.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui.primitives.core\\10.4.0\\reactiveui.primitives.core.10.4.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui.sourcegenerators\\7.2.0\\reactiveui.sourcegenerators.7.2.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\splat\\22.1.0\\splat.22.1.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\splat.builder\\22.1.0\\splat.builder.22.1.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\splat.core\\22.1.0\\splat.core.22.1.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\splat.logging\\22.1.0\\splat.logging.22.1.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\system.buffers\\4.6.1\\system.buffers.4.6.1.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\system.collections.immutable\\11.0.0\\system.collections.immutable.11.0.0.nupkg.sha512",
+    "C:\\Users\\Boris\\.nuget\\packages\\dynamicdata\\9.0.4\\dynamicdata.9.0.4.nupkg.sha512",
+    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui\\20.1.63\\reactiveui.20.1.63.nupkg.sha512",
+    "C:\\Users\\Boris\\.nuget\\packages\\reactiveui.wpf\\20.1.63\\reactiveui.wpf.20.1.63.nupkg.sha512",
+    "C:\\Users\\Boris\\.nuget\\packages\\splat\\15.1.1\\splat.15.1.1.nupkg.sha512",
     "C:\\Users\\Boris\\.nuget\\packages\\system.componentmodel.annotations\\5.0.0\\system.componentmodel.annotations.5.0.0.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\system.io.pipelines\\10.0.15\\system.io.pipelines.10.0.15.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\system.memory\\4.6.3\\system.memory.4.6.3.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\system.runtime.compilerservices.unsafe\\6.1.2\\system.runtime.compilerservices.unsafe.6.1.2.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\system.text.encodings.web\\10.0.15\\system.text.encodings.web.10.0.15.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\system.text.json\\10.0.15\\system.text.json.10.0.15.nupkg.sha512",
-    "C:\\Users\\Boris\\.nuget\\packages\\system.threading.channels\\11.0.0\\system.threading.channels.11.0.0.nupkg.sha512"
+    "C:\\Users\\Boris\\.nuget\\packages\\system.reactive\\6.0.1\\system.reactive.6.0.1.nupkg.sha512",
+    "C:\\Users\\Boris\\.nuget\\packages\\system.text.encodings.web\\8.0.0\\system.text.encodings.web.8.0.0.nupkg.sha512",
+    "C:\\Users\\Boris\\.nuget\\packages\\system.text.json\\8.0.4\\system.text.json.8.0.4.nupkg.sha512",
+    "C:\\Users\\Boris\\.nuget\\packages\\system.valuetuple\\4.5.0\\system.valuetuple.4.5.0.nupkg.sha512"
   ],
   "logs": [
     {
       "code": "NU1701",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.Core 28.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.Core",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.Disposables 10.4.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.Disposables",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.Primitives 10.4.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.Primitives",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.Primitives.Core 10.4.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.Primitives.Core",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.SourceGenerators 7.2.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.SourceGenerators",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"Splat 22.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "Splat",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"Splat.Builder 22.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "Splat.Builder",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"Splat.Core 22.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "Splat.Core",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"Splat.Logging 22.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "Splat.Logging",
+      "message": "Пакет \"ReactiveUI.WPF 20.1.63\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
+      "libraryId": "ReactiveUI.WPF",
       "targetGraphs": [
         "net8.0-windows7.0"
       ]

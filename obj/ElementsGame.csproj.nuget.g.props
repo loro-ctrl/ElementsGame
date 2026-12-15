@@ -13,8 +13,4 @@
     <SourceRoot Include="C:\Users\Boris\.nuget\packages\" />
     <SourceRoot Include="C:\Program Files (x86)\Microsoft Visual Studio\Shared\NuGetPackages\" />
   </ItemGroup>
-  <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
-    <Import Project="$(NuGetPackageRoot)reactiveui.binding\12.2.0\buildTransitive\ReactiveUI.Binding.props" Condition="Exists('$(NuGetPackageRoot)reactiveui.binding\12.2.0\buildTransitive\ReactiveUI.Binding.props')" />
-    <Import Project="$(NuGetPackageRoot)reactiveui\28.1.0\buildTransitive\ReactiveUI.props" Condition="Exists('$(NuGetPackageRoot)reactiveui\28.1.0\buildTransitive\ReactiveUI.props')" />
-  </ImportGroup>
 </Project>

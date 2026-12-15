@@ -44,9 +44,9 @@
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
           "dependencies": {
-            "ReactiveUI": {
+            "ReactiveUI.Wpf": {
               "target": "Package",
-              "version": "[28.1.0, )"
+              "version": "[20.1.63, )"
             }
           },
           "imports": [

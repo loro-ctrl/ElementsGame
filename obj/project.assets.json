@@ -2,255 +2,72 @@
   "version": 3,
   "targets": {
     "net8.0-windows7.0": {
-      "Microsoft.Bcl.AsyncInterfaces/11.0.0": {
+      "DynamicData/9.0.4": {
         "type": "package",
+        "dependencies": {
+          "System.Reactive": "6.0.1"
+        },
         "compile": {
-          "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll": {
+          "lib/net8.0/DynamicData.dll": {
             "related": ".xml"
           }
         },
         "runtime": {
-          "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll": {
+          "lib/net8.0/DynamicData.dll": {
             "related": ".xml"
           }
-        },
-        "build": {
-          "buildTransitive/netcoreapp2.0/Microsoft.Bcl.AsyncInterfaces.targets": {}
         }
       },
-      "Microsoft.Bcl.TimeProvider/11.0.0": {
+      "ReactiveUI/20.1.63": {
         "type": "package",
         "dependencies": {
-          "Microsoft.Bcl.AsyncInterfaces": "11.0.0"
+          "DynamicData": "9.0.4",
+          "Splat": "15.1.1",
+          "System.ComponentModel.Annotations": "5.0.0"
         },
         "compile": {
-          "lib/netstandard2.0/Microsoft.Bcl.TimeProvider.dll": {
+          "lib/net8.0/ReactiveUI.dll": {
             "related": ".xml"
           }
         },
         "runtime": {
-          "lib/netstandard2.0/Microsoft.Bcl.TimeProvider.dll": {
+          "lib/net8.0/ReactiveUI.dll": {
             "related": ".xml"
           }
-        },
-        "build": {
-          "buildTransitive/netcoreapp2.0/Microsoft.Bcl.TimeProvider.targets": {}
         }
       },
-      "ReactiveUI/28.1.0": {
+      "ReactiveUI.WPF/20.1.63": {
         "type": "package",
         "dependencies": {
-          "Microsoft.Bcl.TimeProvider": "11.0.0",
-          "ReactiveUI.Binding": "12.2.0",
-          "ReactiveUI.Core": "28.1.0",
-          "ReactiveUI.Primitives": "10.4.0",
-          "ReactiveUI.SourceGenerators": "7.2.0",
-          "Splat": "22.1.0",
+          "DynamicData": "9.0.4",
+          "ReactiveUI": "20.1.63",
+          "Splat": "15.1.1",
           "System.ComponentModel.Annotations": "5.0.0",
-          "System.Text.Json": "10.0.15"
-        },
-        "build": {
-          "buildTransitive/ReactiveUI.props": {}
-        }
-      },
-      "ReactiveUI.Binding/12.2.0": {
-        "type": "package",
-        "dependencies": {
-          "ReactiveUI.Primitives": "10.4.0",
-          "Splat": "22.1.0"
-        },
-        "build": {
-          "buildTransitive/ReactiveUI.Binding.props": {},
-          "buildTransitive/ReactiveUI.Binding.targets": {}
-        }
-      },
-      "ReactiveUI.Core/28.1.0": {
-        "type": "package",
-        "dependencies": {
-          "Microsoft.Bcl.TimeProvider": "11.0.0",
-          "ReactiveUI.Primitives": "10.4.0",
-          "ReactiveUI.SourceGenerators": "7.2.0",
-          "Splat": "22.1.0",
-          "System.ComponentModel.Annotations": "5.0.0",
-          "System.Text.Json": "10.0.15"
+          "System.Text.Json": "8.0.4",
+          "System.ValueTuple": "4.5.0"
         },
         "compile": {
-          "lib/net47/ReactiveUI.Core.dll": {
+          "lib/net462/ReactiveUI.Wpf.dll": {
             "related": ".xml"
           }
         },
         "runtime": {
-          "lib/net47/ReactiveUI.Core.dll": {
+          "lib/net462/ReactiveUI.Wpf.dll": {
             "related": ".xml"
           }
         }
       },
-      "ReactiveUI.Disposables/10.4.0": {
+      "Splat/15.1.1": {
         "type": "package",
         "compile": {
-          "lib/net47/ReactiveUI.Disposables.dll": {
+          "lib/net8.0/Splat.dll": {
             "related": ".xml"
           }
         },
         "runtime": {
-          "lib/net47/ReactiveUI.Disposables.dll": {
+          "lib/net8.0/Splat.dll": {
             "related": ".xml"
           }
-        }
-      },
-      "ReactiveUI.Primitives/10.4.0": {
-        "type": "package",
-        "dependencies": {
-          "Microsoft.Bcl.TimeProvider": "11.0.0",
-          "ReactiveUI.Disposables": "10.4.0",
-          "ReactiveUI.Primitives.Core": "10.4.0",
-          "System.Buffers": "4.6.1",
-          "System.Collections.Immutable": "11.0.0",
-          "System.Memory": "4.6.3",
-          "System.Runtime.CompilerServices.Unsafe": "6.1.2",
-          "System.Threading.Channels": "11.0.0"
-        },
-        "compile": {
-          "lib/net47/ReactiveUI.Primitives.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/net47/ReactiveUI.Primitives.dll": {
-            "related": ".xml"
-          }
-        }
-      },
-      "ReactiveUI.Primitives.Core/10.4.0": {
-        "type": "package",
-        "dependencies": {
-          "Microsoft.Bcl.TimeProvider": "11.0.0",
-          "ReactiveUI.Disposables": "10.4.0",
-          "System.Buffers": "4.6.1",
-          "System.Collections.Immutable": "11.0.0",
-          "System.Memory": "4.6.3",
-          "System.Runtime.CompilerServices.Unsafe": "6.1.2",
-          "System.Threading.Channels": "11.0.0"
-        },
-        "compile": {
-          "lib/net47/ReactiveUI.Primitives.Core.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/net47/ReactiveUI.Primitives.Core.dll": {
-            "related": ".xml"
-          }
-        }
-      },
-      "ReactiveUI.SourceGenerators/7.2.0": {
-        "type": "package",
-        "compile": {
-          "lib/net47/ReactiveUI.SourceGenerators.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/net47/ReactiveUI.SourceGenerators.dll": {
-            "related": ".xml"
-          }
-        }
-      },
-      "Splat/22.1.0": {
-        "type": "package",
-        "dependencies": {
-          "ReactiveUI.Disposables": "10.4.0",
-          "Splat.Builder": "22.1.0",
-          "Splat.Logging": "22.1.0"
-        },
-        "compile": {
-          "lib/net47/Splat.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/net47/Splat.dll": {
-            "related": ".xml"
-          }
-        }
-      },
-      "Splat.Builder/22.1.0": {
-        "type": "package",
-        "dependencies": {
-          "ReactiveUI.Disposables": "10.4.0",
-          "Splat.Core": "22.1.0"
-        },
-        "compile": {
-          "lib/net47/Splat.Builder.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/net47/Splat.Builder.dll": {
-            "related": ".xml"
-          }
-        }
-      },
-      "Splat.Core/22.1.0": {
-        "type": "package",
-        "dependencies": {
-          "ReactiveUI.Disposables": "10.4.0"
-        },
-        "compile": {
-          "lib/net47/Splat.Core.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/net47/Splat.Core.dll": {
-            "related": ".xml"
-          }
-        }
-      },
-      "Splat.Logging/22.1.0": {
-        "type": "package",
-        "dependencies": {
-          "ReactiveUI.Disposables": "10.4.0",
-          "Splat.Core": "22.1.0"
-        },
-        "compile": {
-          "lib/net47/Splat.Logging.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/net47/Splat.Logging.dll": {
-            "related": ".xml"
-          }
-        }
-      },
-      "System.Buffers/4.6.1": {
-        "type": "package",
-        "compile": {
-          "lib/netcoreapp2.0/_._": {}
-        },
-        "runtime": {
-          "lib/netcoreapp2.0/_._": {}
-        }
-      },
-      "System.Collections.Immutable/11.0.0": {
-        "type": "package",
-        "dependencies": {
-          "System.Memory": "4.6.3",
-          "System.Runtime.CompilerServices.Unsafe": "6.1.2"
-        },
-        "compile": {
-          "lib/netstandard2.0/System.Collections.Immutable.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/netstandard2.0/System.Collections.Immutable.dll": {
-            "related": ".xml"
-          }
-        },
-        "build": {
-          "buildTransitive/netcoreapp2.0/System.Collections.Immutable.targets": {}
         }
       },
       "System.ComponentModel.Annotations/5.0.0": {
@@ -266,44 +83,23 @@
           }
         }
       },
-      "System.IO.Pipelines/10.0.15": {
+      "System.Reactive/6.0.1": {
         "type": "package",
         "compile": {
-          "lib/net8.0/System.IO.Pipelines.dll": {
+          "lib/net6.0/System.Reactive.dll": {
             "related": ".xml"
           }
         },
         "runtime": {
-          "lib/net8.0/System.IO.Pipelines.dll": {
+          "lib/net6.0/System.Reactive.dll": {
             "related": ".xml"
           }
-        },
-        "build": {
-          "buildTransitive/net8.0/_._": {}
-        }
-      },
-      "System.Memory/4.6.3": {
-        "type": "package",
-        "compile": {
-          "lib/netcoreapp2.1/_._": {}
-        },
-        "runtime": {
-          "lib/netcoreapp2.1/_._": {}
-        }
-      },
-      "System.Runtime.CompilerServices.Unsafe/6.1.2": {
-        "type": "package",
-        "compile": {
-          "lib/net7.0/_._": {}
-        },
-        "runtime": {
-          "lib/net7.0/_._": {}
         },
         "build": {
           "buildTransitive/net6.0/_._": {}
         }
       },
-      "System.Text.Encodings.Web/10.0.15": {
+      "System.Text.Encodings.Web/8.0.0": {
         "type": "package",
         "compile": {
           "lib/net8.0/System.Text.Encodings.Web.dll": {
@@ -316,7 +112,7 @@
           }
         },
         "build": {
-          "buildTransitive/net8.0/_._": {}
+          "buildTransitive/net6.0/_._": {}
         },
         "runtimeTargets": {
           "runtimes/browser/lib/net8.0/System.Text.Encodings.Web.dll": {
@@ -325,11 +121,10 @@
           }
         }
       },
-      "System.Text.Json/10.0.15": {
+      "System.Text.Json/8.0.4": {
         "type": "package",
         "dependencies": {
-          "System.IO.Pipelines": "10.0.15",
-          "System.Text.Encodings.Web": "10.0.15"
+          "System.Text.Encodings.Web": "8.0.0"
         },
         "compile": {
           "lib/net8.0/System.Text.Json.dll": {
@@ -342,513 +137,129 @@
           }
         },
         "build": {
-          "buildTransitive/net8.0/System.Text.Json.targets": {}
+          "buildTransitive/net6.0/System.Text.Json.targets": {}
         }
       },
-      "System.Threading.Channels/11.0.0": {
+      "System.ValueTuple/4.5.0": {
         "type": "package",
         "compile": {
-          "lib/netstandard2.1/System.Threading.Channels.dll": {
-            "related": ".xml"
-          }
+          "ref/netcoreapp2.0/_._": {}
         },
         "runtime": {
-          "lib/netstandard2.1/System.Threading.Channels.dll": {
-            "related": ".xml"
-          }
-        },
-        "build": {
-          "buildTransitive/netcoreapp2.0/System.Threading.Channels.targets": {}
+          "lib/netcoreapp2.0/_._": {}
         }
       }
     }
   },
   "libraries": {
-    "Microsoft.Bcl.AsyncInterfaces/11.0.0": {
-      "sha512": "Uw3pD0oeX6kNS+pa8U9VaqUh3tcdQeY/cUILF89zDLeYgvfat0pzIi9kjK1nkA9u+3R7ZtAY9GsU1cgqVS+u4A==",
+    "DynamicData/9.0.4": {
+      "sha512": "CjJUF3u8V7QseHlumOBajFUYM9YKlI6QhDKz5MMyeckPeU6QyMExDJhGsJqIk6RYYLaPNLsk5qkzxEgDWv/lsg==",
       "type": "package",
-      "path": "microsoft.bcl.asyncinterfaces/11.0.0",
+      "path": "dynamicdata/9.0.4",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
-        "Icon.png",
-        "PACKAGE.md",
-        "THIRD-PARTY-NOTICES.TXT",
-        "buildTransitive/net10.0/_._",
-        "buildTransitive/net461/Microsoft.Bcl.AsyncInterfaces.targets",
-        "buildTransitive/net462/_._",
-        "buildTransitive/netcoreapp2.0/Microsoft.Bcl.AsyncInterfaces.targets",
-        "lib/net462/Microsoft.Bcl.AsyncInterfaces.dll",
-        "lib/net462/Microsoft.Bcl.AsyncInterfaces.xml",
-        "lib/netstandard2.0/Microsoft.Bcl.AsyncInterfaces.dll",
-        "lib/netstandard2.0/Microsoft.Bcl.AsyncInterfaces.xml",
-        "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll",
-        "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.xml",
-        "microsoft.bcl.asyncinterfaces.11.0.0.nupkg.sha512",
-        "microsoft.bcl.asyncinterfaces.nuspec",
-        "useSharedDesignerContext.txt"
-      ]
-    },
-    "Microsoft.Bcl.TimeProvider/11.0.0": {
-      "sha512": "DEP/Dr6xiUv+hlFIdrbwYWdwVJ25D8IRZ7P7pLd+LgziWvfzLbPHvQn4UvB3CmaEVxpJuP/bNu4gLe5s9T4RXg==",
-      "type": "package",
-      "path": "microsoft.bcl.timeprovider/11.0.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "Icon.png",
-        "PACKAGE.md",
-        "THIRD-PARTY-NOTICES.TXT",
-        "buildTransitive/net10.0/_._",
-        "buildTransitive/net461/Microsoft.Bcl.TimeProvider.targets",
-        "buildTransitive/net462/_._",
-        "buildTransitive/netcoreapp2.0/Microsoft.Bcl.TimeProvider.targets",
-        "lib/net10.0/Microsoft.Bcl.TimeProvider.dll",
-        "lib/net10.0/Microsoft.Bcl.TimeProvider.xml",
-        "lib/net462/Microsoft.Bcl.TimeProvider.dll",
-        "lib/net462/Microsoft.Bcl.TimeProvider.xml",
-        "lib/netstandard2.0/Microsoft.Bcl.TimeProvider.dll",
-        "lib/netstandard2.0/Microsoft.Bcl.TimeProvider.xml",
-        "microsoft.bcl.timeprovider.11.0.0.nupkg.sha512",
-        "microsoft.bcl.timeprovider.nuspec",
-        "useSharedDesignerContext.txt"
-      ]
-    },
-    "ReactiveUI/28.1.0": {
-      "sha512": "PcleFjbOnnTPE+ypVYwtJdJC/BFcpVJRHZAg3Fz+r5ZmB7h3EBBFgoa95pshZQGvtTuTy9n38SuDeIxxwD/hBQ==",
-      "type": "package",
-      "path": "reactiveui/28.1.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "LICENSE_THIRDPARTY",
+        "LICENSE/LICENSE",
         "README.md",
-        "buildTransitive/ReactiveUI.props",
-        "lib/net10.0-android36.0/ReactiveUI.dll",
-        "lib/net10.0-android36.0/ReactiveUI.xml",
-        "lib/net10.0-ios26.0/ReactiveUI.dll",
-        "lib/net10.0-ios26.0/ReactiveUI.xml",
-        "lib/net10.0-maccatalyst26.0/ReactiveUI.dll",
-        "lib/net10.0-maccatalyst26.0/ReactiveUI.xml",
-        "lib/net10.0-macos26.0/ReactiveUI.dll",
-        "lib/net10.0-macos26.0/ReactiveUI.xml",
-        "lib/net10.0-tvos26.0/ReactiveUI.dll",
-        "lib/net10.0-tvos26.0/ReactiveUI.xml",
-        "lib/net10.0/ReactiveUI.dll",
-        "lib/net10.0/ReactiveUI.xml",
-        "lib/net11.0-android37.0/ReactiveUI.dll",
-        "lib/net11.0-android37.0/ReactiveUI.xml",
-        "lib/net11.0-ios27.2/ReactiveUI.dll",
-        "lib/net11.0-ios27.2/ReactiveUI.xml",
-        "lib/net11.0-maccatalyst27.2/ReactiveUI.dll",
-        "lib/net11.0-maccatalyst27.2/ReactiveUI.xml",
-        "lib/net11.0-macos27.2/ReactiveUI.dll",
-        "lib/net11.0-macos27.2/ReactiveUI.xml",
-        "lib/net11.0-tvos27.2/ReactiveUI.dll",
-        "lib/net11.0-tvos27.2/ReactiveUI.xml",
-        "lib/net11.0/ReactiveUI.dll",
-        "lib/net11.0/ReactiveUI.xml",
-        "lib/net47/ReactiveUI.dll",
-        "lib/net47/ReactiveUI.xml",
-        "lib/net471/ReactiveUI.dll",
-        "lib/net471/ReactiveUI.xml",
+        "dynamicdata.9.0.4.nupkg.sha512",
+        "dynamicdata.nuspec",
+        "lib/net462/DynamicData.dll",
+        "lib/net462/DynamicData.xml",
+        "lib/net6.0/DynamicData.dll",
+        "lib/net6.0/DynamicData.xml",
+        "lib/net7.0/DynamicData.dll",
+        "lib/net7.0/DynamicData.xml",
+        "lib/net8.0/DynamicData.dll",
+        "lib/net8.0/DynamicData.xml",
+        "lib/netstandard2.0/DynamicData.dll",
+        "lib/netstandard2.0/DynamicData.xml",
+        "logo.png"
+      ]
+    },
+    "ReactiveUI/20.1.63": {
+      "sha512": "lPrrPDH5dgBZh/vpZGqycTbeRPHWcrLAhmRAOK8rqeAObVuYAzLrhoGusnfRvaljz0ApP5UiPLEdH7lxtfj0Jw==",
+      "type": "package",
+      "path": "reactiveui/20.1.63",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE/LICENSE",
+        "README.md",
+        "lib/net462/ReactiveUI.dll",
+        "lib/net462/ReactiveUI.xml",
         "lib/net472/ReactiveUI.dll",
         "lib/net472/ReactiveUI.xml",
-        "lib/net48/ReactiveUI.dll",
-        "lib/net48/ReactiveUI.xml",
-        "lib/net481/ReactiveUI.dll",
-        "lib/net481/ReactiveUI.xml",
+        "lib/net6.0-windows10.0.17763/ReactiveUI.dll",
+        "lib/net6.0-windows10.0.17763/ReactiveUI.xml",
+        "lib/net6.0-windows10.0.19041/ReactiveUI.dll",
+        "lib/net6.0-windows10.0.19041/ReactiveUI.xml",
+        "lib/net6.0/ReactiveUI.dll",
+        "lib/net6.0/ReactiveUI.xml",
+        "lib/net8.0-android34.0/ReactiveUI.dll",
+        "lib/net8.0-android34.0/ReactiveUI.xml",
+        "lib/net8.0-ios17.5/ReactiveUI.dll",
+        "lib/net8.0-ios17.5/ReactiveUI.xml",
+        "lib/net8.0-maccatalyst17.5/ReactiveUI.dll",
+        "lib/net8.0-maccatalyst17.5/ReactiveUI.xml",
+        "lib/net8.0-macos14.5/ReactiveUI.dll",
+        "lib/net8.0-macos14.5/ReactiveUI.xml",
+        "lib/net8.0-tvos17.5/ReactiveUI.dll",
+        "lib/net8.0-tvos17.5/ReactiveUI.xml",
+        "lib/net8.0-windows10.0.17763/ReactiveUI.dll",
+        "lib/net8.0-windows10.0.17763/ReactiveUI.xml",
+        "lib/net8.0-windows10.0.19041/ReactiveUI.dll",
+        "lib/net8.0-windows10.0.19041/ReactiveUI.xml",
+        "lib/net8.0/ReactiveUI.dll",
+        "lib/net8.0/ReactiveUI.xml",
+        "lib/netstandard2.0/ReactiveUI.dll",
+        "lib/netstandard2.0/ReactiveUI.xml",
         "logo.png",
-        "reactiveui.28.1.0.nupkg.sha512",
+        "reactiveui.20.1.63.nupkg.sha512",
         "reactiveui.nuspec"
       ]
     },
-    "ReactiveUI.Binding/12.2.0": {
-      "sha512": "VXJO2sUVpaUs/NLv2mRxJl7Cgcnp8hO3RQro3S3TFyx/id24rxtnJUxix+0znVKw+32n76KxrpmypVMPgzTUNw==",
+    "ReactiveUI.WPF/20.1.63": {
+      "sha512": "Jzr2yqPHt/AsX9uVep2YsdDQeYn3GBWB9WamNkmOExQGbOvnlUsuKHutyJgGenk23PBY3OO3tPJAnEIYgNI8NA==",
       "type": "package",
-      "path": "reactiveui.binding/12.2.0",
+      "path": "reactiveui.wpf/20.1.63",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
-        "LICENSE",
-        "LICENSE_THIRDPARTY",
+        "LICENSE/LICENSE",
         "README.md",
-        "analyzers/dotnet/roslyn4.13/cs/ReactiveUI.Binding.Analyzer.dll",
-        "analyzers/dotnet/roslyn4.13/cs/ReactiveUI.Binding.SourceGenerators.dll",
-        "analyzers/dotnet/roslyn4.8/cs/ReactiveUI.Binding.Analyzer.dll",
-        "analyzers/dotnet/roslyn4.8/cs/ReactiveUI.Binding.SourceGenerators.dll",
-        "build/ReactiveUI.Binding.props",
-        "build/ReactiveUI.Binding.targets",
-        "buildTransitive/ReactiveUI.Binding.props",
-        "buildTransitive/ReactiveUI.Binding.targets",
-        "lib/net10.0-ios26.0/ReactiveUI.Binding.dll",
-        "lib/net10.0-ios26.0/ReactiveUI.Binding.xml",
-        "lib/net10.0-maccatalyst26.0/ReactiveUI.Binding.dll",
-        "lib/net10.0-maccatalyst26.0/ReactiveUI.Binding.xml",
-        "lib/net10.0-macos26.0/ReactiveUI.Binding.dll",
-        "lib/net10.0-macos26.0/ReactiveUI.Binding.xml",
-        "lib/net10.0-tvos26.0/ReactiveUI.Binding.dll",
-        "lib/net10.0-tvos26.0/ReactiveUI.Binding.xml",
-        "lib/net10.0/ReactiveUI.Binding.dll",
-        "lib/net10.0/ReactiveUI.Binding.xml",
-        "lib/net11.0-ios27.2/ReactiveUI.Binding.dll",
-        "lib/net11.0-ios27.2/ReactiveUI.Binding.xml",
-        "lib/net11.0-maccatalyst27.2/ReactiveUI.Binding.dll",
-        "lib/net11.0-maccatalyst27.2/ReactiveUI.Binding.xml",
-        "lib/net11.0-macos27.2/ReactiveUI.Binding.dll",
-        "lib/net11.0-macos27.2/ReactiveUI.Binding.xml",
-        "lib/net11.0-tvos27.2/ReactiveUI.Binding.dll",
-        "lib/net11.0-tvos27.2/ReactiveUI.Binding.xml",
-        "lib/net11.0/ReactiveUI.Binding.dll",
-        "lib/net11.0/ReactiveUI.Binding.xml",
-        "lib/net47/ReactiveUI.Binding.dll",
-        "lib/net47/ReactiveUI.Binding.xml",
-        "lib/net471/ReactiveUI.Binding.dll",
-        "lib/net471/ReactiveUI.Binding.xml",
-        "lib/net472/ReactiveUI.Binding.dll",
-        "lib/net472/ReactiveUI.Binding.xml",
-        "lib/net48/ReactiveUI.Binding.dll",
-        "lib/net48/ReactiveUI.Binding.xml",
-        "lib/net481/ReactiveUI.Binding.dll",
-        "lib/net481/ReactiveUI.Binding.xml",
+        "lib/net462/ReactiveUI.Wpf.dll",
+        "lib/net462/ReactiveUI.Wpf.xml",
+        "lib/net472/ReactiveUI.Wpf.dll",
+        "lib/net472/ReactiveUI.Wpf.xml",
+        "lib/net6.0-windows10.0.17763/ReactiveUI.Wpf.dll",
+        "lib/net6.0-windows10.0.17763/ReactiveUI.Wpf.xml",
+        "lib/net6.0-windows10.0.19041/ReactiveUI.Wpf.dll",
+        "lib/net6.0-windows10.0.19041/ReactiveUI.Wpf.xml",
+        "lib/net8.0-windows10.0.17763/ReactiveUI.Wpf.dll",
+        "lib/net8.0-windows10.0.17763/ReactiveUI.Wpf.xml",
+        "lib/net8.0-windows10.0.19041/ReactiveUI.Wpf.dll",
+        "lib/net8.0-windows10.0.19041/ReactiveUI.Wpf.xml",
         "logo.png",
-        "reactiveui.binding.12.2.0.nupkg.sha512",
-        "reactiveui.binding.nuspec"
+        "reactiveui.wpf.20.1.63.nupkg.sha512",
+        "reactiveui.wpf.nuspec"
       ]
     },
-    "ReactiveUI.Core/28.1.0": {
-      "sha512": "AgueWQoZ2wh13imue7EgGYBERercA1XBj/h9j+97iGjqtxh3EINvkbFzEx/iZN6Mb1r6TZjei9FtBd1ts8+X9g==",
+    "Splat/15.1.1": {
+      "sha512": "RHDTdF90FwVbRia2cmuIzkiVoETqnXSB2dDBBi/I35HWXqv4OKGqoMcfcd6obMvO2OmmY5PjU1M62K8LkJafAA==",
       "type": "package",
-      "path": "reactiveui.core/28.1.0",
+      "path": "splat/15.1.1",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
-        "LICENSE",
-        "LICENSE_THIRDPARTY",
-        "README.md",
-        "lib/net10.0/ReactiveUI.Core.dll",
-        "lib/net10.0/ReactiveUI.Core.xml",
-        "lib/net11.0/ReactiveUI.Core.dll",
-        "lib/net11.0/ReactiveUI.Core.xml",
-        "lib/net47/ReactiveUI.Core.dll",
-        "lib/net47/ReactiveUI.Core.xml",
-        "lib/net471/ReactiveUI.Core.dll",
-        "lib/net471/ReactiveUI.Core.xml",
-        "lib/net472/ReactiveUI.Core.dll",
-        "lib/net472/ReactiveUI.Core.xml",
-        "lib/net48/ReactiveUI.Core.dll",
-        "lib/net48/ReactiveUI.Core.xml",
-        "lib/net481/ReactiveUI.Core.dll",
-        "lib/net481/ReactiveUI.Core.xml",
-        "logo.png",
-        "reactiveui.core.28.1.0.nupkg.sha512",
-        "reactiveui.core.nuspec"
-      ]
-    },
-    "ReactiveUI.Disposables/10.4.0": {
-      "sha512": "EeLQiK8v95MV89NZiO7CTGgA5r1XWAd78tT/hSOrwMgAxWL51fAshCmX3QoOH102t3qTiVyMq2hN5fd9xtLb5g==",
-      "type": "package",
-      "path": "reactiveui.disposables/10.4.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "README.md",
-        "lib/net10.0/ReactiveUI.Disposables.dll",
-        "lib/net10.0/ReactiveUI.Disposables.xml",
-        "lib/net11.0/ReactiveUI.Disposables.dll",
-        "lib/net11.0/ReactiveUI.Disposables.xml",
-        "lib/net47/ReactiveUI.Disposables.dll",
-        "lib/net47/ReactiveUI.Disposables.xml",
-        "lib/net471/ReactiveUI.Disposables.dll",
-        "lib/net471/ReactiveUI.Disposables.xml",
-        "lib/net472/ReactiveUI.Disposables.dll",
-        "lib/net472/ReactiveUI.Disposables.xml",
-        "lib/net48/ReactiveUI.Disposables.dll",
-        "lib/net48/ReactiveUI.Disposables.xml",
-        "lib/net481/ReactiveUI.Disposables.dll",
-        "lib/net481/ReactiveUI.Disposables.xml",
-        "logo.png",
-        "reactiveui.disposables.10.4.0.nupkg.sha512",
-        "reactiveui.disposables.nuspec"
-      ]
-    },
-    "ReactiveUI.Primitives/10.4.0": {
-      "sha512": "UEwBF/V4nkL2i7+EOtm6o0+YBDLAme4IfUQiXLkIr2tBYfiSWoZvakZnuMS7WPLRchdSFfSz8V3Zmta2AeqJdw==",
-      "type": "package",
-      "path": "reactiveui.primitives/10.4.0",
-      "files": [
-        ".agents/skills/reactiveui-primitives/SKILL.md",
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "README.md",
-        "Skill.md",
-        "lib/net10.0-android36.0/ReactiveUI.Primitives.dll",
-        "lib/net10.0-android36.0/ReactiveUI.Primitives.xml",
-        "lib/net10.0-ios26.0/ReactiveUI.Primitives.dll",
-        "lib/net10.0-ios26.0/ReactiveUI.Primitives.xml",
-        "lib/net10.0-maccatalyst26.0/ReactiveUI.Primitives.dll",
-        "lib/net10.0-maccatalyst26.0/ReactiveUI.Primitives.xml",
-        "lib/net10.0-macos26.0/ReactiveUI.Primitives.dll",
-        "lib/net10.0-macos26.0/ReactiveUI.Primitives.xml",
-        "lib/net10.0-tvos26.0/ReactiveUI.Primitives.dll",
-        "lib/net10.0-tvos26.0/ReactiveUI.Primitives.xml",
-        "lib/net10.0/ReactiveUI.Primitives.dll",
-        "lib/net10.0/ReactiveUI.Primitives.xml",
-        "lib/net11.0-android37.0/ReactiveUI.Primitives.dll",
-        "lib/net11.0-android37.0/ReactiveUI.Primitives.xml",
-        "lib/net11.0-ios27.2/ReactiveUI.Primitives.dll",
-        "lib/net11.0-ios27.2/ReactiveUI.Primitives.xml",
-        "lib/net11.0-maccatalyst27.2/ReactiveUI.Primitives.dll",
-        "lib/net11.0-maccatalyst27.2/ReactiveUI.Primitives.xml",
-        "lib/net11.0-macos27.2/ReactiveUI.Primitives.dll",
-        "lib/net11.0-macos27.2/ReactiveUI.Primitives.xml",
-        "lib/net11.0-tvos27.2/ReactiveUI.Primitives.dll",
-        "lib/net11.0-tvos27.2/ReactiveUI.Primitives.xml",
-        "lib/net11.0/ReactiveUI.Primitives.dll",
-        "lib/net11.0/ReactiveUI.Primitives.xml",
-        "lib/net47/ReactiveUI.Primitives.dll",
-        "lib/net47/ReactiveUI.Primitives.xml",
-        "lib/net471/ReactiveUI.Primitives.dll",
-        "lib/net471/ReactiveUI.Primitives.xml",
-        "lib/net472/ReactiveUI.Primitives.dll",
-        "lib/net472/ReactiveUI.Primitives.xml",
-        "lib/net48/ReactiveUI.Primitives.dll",
-        "lib/net48/ReactiveUI.Primitives.xml",
-        "lib/net481/ReactiveUI.Primitives.dll",
-        "lib/net481/ReactiveUI.Primitives.xml",
-        "logo.png",
-        "reactiveui.primitives.10.4.0.nupkg.sha512",
-        "reactiveui.primitives.nuspec"
-      ]
-    },
-    "ReactiveUI.Primitives.Core/10.4.0": {
-      "sha512": "dBz6UtJjCbBPk8oZ1YJLWR+CW2IFtMgAuPrkO0Es2qxbMr0giKb0xmuxXGDRzqNi8AUz03BpqKnNmdm/DBpDKA==",
-      "type": "package",
-      "path": "reactiveui.primitives.core/10.4.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "README.md",
-        "lib/net10.0/ReactiveUI.Primitives.Core.dll",
-        "lib/net10.0/ReactiveUI.Primitives.Core.xml",
-        "lib/net11.0/ReactiveUI.Primitives.Core.dll",
-        "lib/net11.0/ReactiveUI.Primitives.Core.xml",
-        "lib/net47/ReactiveUI.Primitives.Core.dll",
-        "lib/net47/ReactiveUI.Primitives.Core.xml",
-        "lib/net471/ReactiveUI.Primitives.Core.dll",
-        "lib/net471/ReactiveUI.Primitives.Core.xml",
-        "lib/net472/ReactiveUI.Primitives.Core.dll",
-        "lib/net472/ReactiveUI.Primitives.Core.xml",
-        "lib/net48/ReactiveUI.Primitives.Core.dll",
-        "lib/net48/ReactiveUI.Primitives.Core.xml",
-        "lib/net481/ReactiveUI.Primitives.Core.dll",
-        "lib/net481/ReactiveUI.Primitives.Core.xml",
-        "logo.png",
-        "reactiveui.primitives.core.10.4.0.nupkg.sha512",
-        "reactiveui.primitives.core.nuspec"
-      ]
-    },
-    "ReactiveUI.SourceGenerators/7.2.0": {
-      "sha512": "SiU9CuyomTMdPSPOH7Xgynjk9VldSPe0NKS8U32YGM7yfLai3QXdhgL5HwSHZqWdcDFTNOcQ99KzpzVNwZfx2Q==",
-      "type": "package",
-      "path": "reactiveui.sourcegenerators/7.2.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "LICENSE_THIRDPARTY",
-        "README.md",
-        "analyzers/dotnet/roslyn4.14/cs/ReactiveUI.SourceGenerators.Analyzers.CodeFixes.dll",
-        "analyzers/dotnet/roslyn4.14/cs/ReactiveUI.SourceGenerators.Roslyn.dll",
-        "analyzers/dotnet/roslyn4.8/cs/ReactiveUI.SourceGenerators.Analyzers.CodeFixes.dll",
-        "analyzers/dotnet/roslyn4.8/cs/ReactiveUI.SourceGenerators.Roslyn.dll",
-        "analyzers/dotnet/roslyn5.0/cs/ReactiveUI.SourceGenerators.Analyzers.CodeFixes.dll",
-        "analyzers/dotnet/roslyn5.0/cs/ReactiveUI.SourceGenerators.Roslyn.dll",
-        "lib/net10.0/ReactiveUI.SourceGenerators.dll",
-        "lib/net10.0/ReactiveUI.SourceGenerators.xml",
-        "lib/net11.0/ReactiveUI.SourceGenerators.dll",
-        "lib/net11.0/ReactiveUI.SourceGenerators.xml",
-        "lib/net47/ReactiveUI.SourceGenerators.dll",
-        "lib/net47/ReactiveUI.SourceGenerators.xml",
-        "lib/net471/ReactiveUI.SourceGenerators.dll",
-        "lib/net471/ReactiveUI.SourceGenerators.xml",
-        "lib/net472/ReactiveUI.SourceGenerators.dll",
-        "lib/net472/ReactiveUI.SourceGenerators.xml",
-        "lib/net48/ReactiveUI.SourceGenerators.dll",
-        "lib/net48/ReactiveUI.SourceGenerators.xml",
-        "lib/net481/ReactiveUI.SourceGenerators.dll",
-        "lib/net481/ReactiveUI.SourceGenerators.xml",
-        "logo.png",
-        "reactiveui.sourcegenerators.7.2.0.nupkg.sha512",
-        "reactiveui.sourcegenerators.nuspec"
-      ]
-    },
-    "Splat/22.1.0": {
-      "sha512": "Czwmv4ZK+SEkWp/zVsdWKN+2eRx7ftV+zf6r6u3WTSalzcEhhYhjJWNoWUBCwcffDvy4NWpvwe5K9qggMyT9Bg==",
-      "type": "package",
-      "path": "splat/22.1.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "LICENSE_THIRDPARTY",
-        "README.md",
-        "lib/net10.0/Splat.dll",
-        "lib/net10.0/Splat.xml",
-        "lib/net11.0/Splat.dll",
-        "lib/net11.0/Splat.xml",
-        "lib/net47/Splat.dll",
-        "lib/net47/Splat.xml",
-        "lib/net471/Splat.dll",
-        "lib/net471/Splat.xml",
-        "lib/net472/Splat.dll",
-        "lib/net472/Splat.xml",
-        "lib/net48/Splat.dll",
-        "lib/net48/Splat.xml",
-        "lib/net481/Splat.dll",
-        "lib/net481/Splat.xml",
-        "logo.png",
-        "splat.22.1.0.nupkg.sha512",
+        "LICENSE/LICENSE",
+        "lib/net6.0/Splat.dll",
+        "lib/net6.0/Splat.xml",
+        "lib/net8.0/Splat.dll",
+        "lib/net8.0/Splat.xml",
+        "lib/netstandard2.0/Splat.dll",
+        "lib/netstandard2.0/Splat.xml",
+        "splat.15.1.1.nupkg.sha512",
         "splat.nuspec"
-      ]
-    },
-    "Splat.Builder/22.1.0": {
-      "sha512": "uvUJA/Bq4pWYRg9818VS3v+6Oqm7aN2zHcTZsgK38O+1+HMkbzgf1ZzD3Zm9Ho5LzRw8dR01/UoEHHmWfxqkwQ==",
-      "type": "package",
-      "path": "splat.builder/22.1.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "LICENSE_THIRDPARTY",
-        "README.md",
-        "lib/net10.0/Splat.Builder.dll",
-        "lib/net10.0/Splat.Builder.xml",
-        "lib/net11.0/Splat.Builder.dll",
-        "lib/net11.0/Splat.Builder.xml",
-        "lib/net47/Splat.Builder.dll",
-        "lib/net47/Splat.Builder.xml",
-        "lib/net471/Splat.Builder.dll",
-        "lib/net471/Splat.Builder.xml",
-        "lib/net472/Splat.Builder.dll",
-        "lib/net472/Splat.Builder.xml",
-        "lib/net48/Splat.Builder.dll",
-        "lib/net48/Splat.Builder.xml",
-        "lib/net481/Splat.Builder.dll",
-        "lib/net481/Splat.Builder.xml",
-        "logo.png",
-        "splat.builder.22.1.0.nupkg.sha512",
-        "splat.builder.nuspec"
-      ]
-    },
-    "Splat.Core/22.1.0": {
-      "sha512": "pXSyD5YDfAuJQDj/PE8he7szBb5lFp8dHbrsRcf2bMMGFF/SFD28oklijBT/W+VXJblrNkEtoq2IOsWHIlI7FQ==",
-      "type": "package",
-      "path": "splat.core/22.1.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "LICENSE_THIRDPARTY",
-        "README.md",
-        "lib/net10.0/Splat.Core.dll",
-        "lib/net10.0/Splat.Core.xml",
-        "lib/net11.0/Splat.Core.dll",
-        "lib/net11.0/Splat.Core.xml",
-        "lib/net47/Splat.Core.dll",
-        "lib/net47/Splat.Core.xml",
-        "lib/net471/Splat.Core.dll",
-        "lib/net471/Splat.Core.xml",
-        "lib/net472/Splat.Core.dll",
-        "lib/net472/Splat.Core.xml",
-        "lib/net48/Splat.Core.dll",
-        "lib/net48/Splat.Core.xml",
-        "lib/net481/Splat.Core.dll",
-        "lib/net481/Splat.Core.xml",
-        "logo.png",
-        "splat.core.22.1.0.nupkg.sha512",
-        "splat.core.nuspec"
-      ]
-    },
-    "Splat.Logging/22.1.0": {
-      "sha512": "x3+OISTT0HXYaEbZ3gReJtJFxiBnV+cVZxJnY6NFU2MazxaB79TCHd8AYNtCpGYhvc1BX33Vyvn4H08yQ3Ii8Q==",
-      "type": "package",
-      "path": "splat.logging/22.1.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "LICENSE",
-        "LICENSE_THIRDPARTY",
-        "README.md",
-        "lib/net10.0/Splat.Logging.dll",
-        "lib/net10.0/Splat.Logging.xml",
-        "lib/net11.0/Splat.Logging.dll",
-        "lib/net11.0/Splat.Logging.xml",
-        "lib/net47/Splat.Logging.dll",
-        "lib/net47/Splat.Logging.xml",
-        "lib/net471/Splat.Logging.dll",
-        "lib/net471/Splat.Logging.xml",
-        "lib/net472/Splat.Logging.dll",
-        "lib/net472/Splat.Logging.xml",
-        "lib/net48/Splat.Logging.dll",
-        "lib/net48/Splat.Logging.xml",
-        "lib/net481/Splat.Logging.dll",
-        "lib/net481/Splat.Logging.xml",
-        "logo.png",
-        "splat.logging.22.1.0.nupkg.sha512",
-        "splat.logging.nuspec"
-      ]
-    },
-    "System.Buffers/4.6.1": {
-      "sha512": "N8GXpmiLMtljq7gwvyS+1QvKT/W2J8sNAvx+HVg4NGmsG/H+2k/y9QI23auLJRterrzCiDH+IWAw4V/GPwsMlw==",
-      "type": "package",
-      "path": "system.buffers/4.6.1",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "Icon.png",
-        "PACKAGE.md",
-        "buildTransitive/net461/System.Buffers.targets",
-        "buildTransitive/net462/_._",
-        "lib/net462/System.Buffers.dll",
-        "lib/net462/System.Buffers.xml",
-        "lib/netcoreapp2.0/_._",
-        "lib/netstandard2.0/System.Buffers.dll",
-        "lib/netstandard2.0/System.Buffers.xml",
-        "lib/netstandard2.1/_._",
-        "system.buffers.4.6.1.nupkg.sha512",
-        "system.buffers.nuspec"
-      ]
-    },
-    "System.Collections.Immutable/11.0.0": {
-      "sha512": "Z3pTTvMGhsThIfPDboJDwBY+yCqfNCpYyL4fcPCNo4rVYhlS7Kmg4nkABanRYRSVDPZ3qiXPdGymBzMDuawPNg==",
-      "type": "package",
-      "path": "system.collections.immutable/11.0.0",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "Icon.png",
-        "PACKAGE.md",
-        "THIRD-PARTY-NOTICES.TXT",
-        "buildTransitive/net10.0/_._",
-        "buildTransitive/net461/System.Collections.Immutable.targets",
-        "buildTransitive/net462/_._",
-        "buildTransitive/netcoreapp2.0/System.Collections.Immutable.targets",
-        "lib/net10.0/System.Collections.Immutable.dll",
-        "lib/net10.0/System.Collections.Immutable.xml",
-        "lib/net11.0/System.Collections.Immutable.dll",
-        "lib/net11.0/System.Collections.Immutable.xml",
-        "lib/net462/System.Collections.Immutable.dll",
-        "lib/net462/System.Collections.Immutable.xml",
-        "lib/netstandard2.0/System.Collections.Immutable.dll",
-        "lib/netstandard2.0/System.Collections.Immutable.xml",
-        "system.collections.immutable.11.0.0.nupkg.sha512",
-        "system.collections.immutable.nuspec",
-        "useSharedDesignerContext.txt"
       ]
     },
     "System.ComponentModel.Annotations/5.0.0": {
@@ -941,125 +352,78 @@
         "version.txt"
       ]
     },
-    "System.IO.Pipelines/10.0.15": {
-      "sha512": "Bxi7ZSLsASDtvtbtY+4+6L57SnzoQoRuI75s7KCd+uNFarmLwOBPHhtZDgyR/tFeDcoJ2fxvvwV3anuDK5odeg==",
+    "System.Reactive/6.0.1": {
+      "sha512": "rHaWtKDwCi9qJ3ObKo8LHPMuuwv33YbmQi7TcUK1C264V3MFnOr5Im7QgCTdLniztP3GJyeiSg5x8NqYJFqRmg==",
       "type": "package",
-      "path": "system.io.pipelines/10.0.15",
+      "path": "system.reactive/6.0.1",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
-        "Icon.png",
-        "PACKAGE.md",
-        "THIRD-PARTY-NOTICES.TXT",
-        "buildTransitive/net461/System.IO.Pipelines.targets",
-        "buildTransitive/net462/_._",
-        "buildTransitive/net8.0/_._",
-        "buildTransitive/netcoreapp2.0/System.IO.Pipelines.targets",
-        "lib/net10.0/System.IO.Pipelines.dll",
-        "lib/net10.0/System.IO.Pipelines.xml",
-        "lib/net462/System.IO.Pipelines.dll",
-        "lib/net462/System.IO.Pipelines.xml",
-        "lib/net8.0/System.IO.Pipelines.dll",
-        "lib/net8.0/System.IO.Pipelines.xml",
-        "lib/net9.0/System.IO.Pipelines.dll",
-        "lib/net9.0/System.IO.Pipelines.xml",
-        "lib/netstandard2.0/System.IO.Pipelines.dll",
-        "lib/netstandard2.0/System.IO.Pipelines.xml",
-        "system.io.pipelines.10.0.15.nupkg.sha512",
-        "system.io.pipelines.nuspec",
-        "useSharedDesignerContext.txt"
-      ]
-    },
-    "System.Memory/4.6.3": {
-      "sha512": "qdcDOgnFZY40+Q9876JUHnlHu7bosOHX8XISRoH94fwk6hgaeQGSgfZd8srWRZNt5bV9ZW2TljcegDNxsf+96A==",
-      "type": "package",
-      "path": "system.memory/4.6.3",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "Icon.png",
-        "PACKAGE.md",
-        "buildTransitive/net461/System.Memory.targets",
-        "buildTransitive/net462/_._",
-        "lib/net462/System.Memory.dll",
-        "lib/net462/System.Memory.xml",
-        "lib/netcoreapp2.1/_._",
-        "lib/netstandard2.0/System.Memory.dll",
-        "lib/netstandard2.0/System.Memory.xml",
-        "lib/netstandard2.1/_._",
-        "system.memory.4.6.3.nupkg.sha512",
-        "system.memory.nuspec"
-      ]
-    },
-    "System.Runtime.CompilerServices.Unsafe/6.1.2": {
-      "sha512": "2hBr6zdbIBTDE3EhK7NSVNdX58uTK6iHW/P/Axmm9sl1xoGSLqDvMtpecn226TNwHByFokYwJmt/aQQNlO5CRw==",
-      "type": "package",
-      "path": "system.runtime.compilerservices.unsafe/6.1.2",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "Icon.png",
-        "PACKAGE.md",
-        "buildTransitive/net461/System.Runtime.CompilerServices.Unsafe.targets",
-        "buildTransitive/net462/_._",
+        "build/net6.0-windows10.0.19041/_._",
+        "build/net6.0/_._",
+        "buildTransitive/net6.0-windows10.0.19041/_._",
         "buildTransitive/net6.0/_._",
-        "buildTransitive/netcoreapp2.0/System.Runtime.CompilerServices.Unsafe.targets",
-        "lib/net462/System.Runtime.CompilerServices.Unsafe.dll",
-        "lib/net462/System.Runtime.CompilerServices.Unsafe.xml",
-        "lib/net6.0/System.Runtime.CompilerServices.Unsafe.dll",
-        "lib/net6.0/System.Runtime.CompilerServices.Unsafe.xml",
-        "lib/net7.0/_._",
-        "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll",
-        "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.xml",
-        "system.runtime.compilerservices.unsafe.6.1.2.nupkg.sha512",
-        "system.runtime.compilerservices.unsafe.nuspec"
+        "icon.png",
+        "lib/net472/System.Reactive.dll",
+        "lib/net472/System.Reactive.xml",
+        "lib/net6.0-windows10.0.19041/System.Reactive.dll",
+        "lib/net6.0-windows10.0.19041/System.Reactive.xml",
+        "lib/net6.0/System.Reactive.dll",
+        "lib/net6.0/System.Reactive.xml",
+        "lib/netstandard2.0/System.Reactive.dll",
+        "lib/netstandard2.0/System.Reactive.xml",
+        "lib/uap10.0.18362/System.Reactive.dll",
+        "lib/uap10.0.18362/System.Reactive.pri",
+        "lib/uap10.0.18362/System.Reactive.xml",
+        "readme.md",
+        "system.reactive.6.0.1.nupkg.sha512",
+        "system.reactive.nuspec"
       ]
     },
-    "System.Text.Encodings.Web/10.0.15": {
-      "sha512": "AwCSJE3GRsEb6Ku2kiTlbCl7El9+BNB10XB9Tu1oj+X1Gw51jNGgIsiDqm4WKM/YCIIIkfZuJ+CSQ5vvjEOQ1A==",
+    "System.Text.Encodings.Web/8.0.0": {
+      "sha512": "yev/k9GHAEGx2Rg3/tU6MQh4HGBXJs70y7j1LaM1i/ER9po+6nnQ6RRqTJn1E7Xu0fbIFK80Nh5EoODxrbxwBQ==",
       "type": "package",
-      "path": "system.text.encodings.web/10.0.15",
+      "path": "system.text.encodings.web/8.0.0",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
         "Icon.png",
-        "PACKAGE.md",
+        "LICENSE.TXT",
         "THIRD-PARTY-NOTICES.TXT",
         "buildTransitive/net461/System.Text.Encodings.Web.targets",
         "buildTransitive/net462/_._",
-        "buildTransitive/net8.0/_._",
+        "buildTransitive/net6.0/_._",
         "buildTransitive/netcoreapp2.0/System.Text.Encodings.Web.targets",
-        "lib/net10.0/System.Text.Encodings.Web.dll",
-        "lib/net10.0/System.Text.Encodings.Web.xml",
         "lib/net462/System.Text.Encodings.Web.dll",
         "lib/net462/System.Text.Encodings.Web.xml",
+        "lib/net6.0/System.Text.Encodings.Web.dll",
+        "lib/net6.0/System.Text.Encodings.Web.xml",
+        "lib/net7.0/System.Text.Encodings.Web.dll",
+        "lib/net7.0/System.Text.Encodings.Web.xml",
         "lib/net8.0/System.Text.Encodings.Web.dll",
         "lib/net8.0/System.Text.Encodings.Web.xml",
-        "lib/net9.0/System.Text.Encodings.Web.dll",
-        "lib/net9.0/System.Text.Encodings.Web.xml",
         "lib/netstandard2.0/System.Text.Encodings.Web.dll",
         "lib/netstandard2.0/System.Text.Encodings.Web.xml",
-        "runtimes/browser/lib/net10.0/System.Text.Encodings.Web.dll",
-        "runtimes/browser/lib/net10.0/System.Text.Encodings.Web.xml",
+        "runtimes/browser/lib/net6.0/System.Text.Encodings.Web.dll",
+        "runtimes/browser/lib/net6.0/System.Text.Encodings.Web.xml",
+        "runtimes/browser/lib/net7.0/System.Text.Encodings.Web.dll",
+        "runtimes/browser/lib/net7.0/System.Text.Encodings.Web.xml",
         "runtimes/browser/lib/net8.0/System.Text.Encodings.Web.dll",
         "runtimes/browser/lib/net8.0/System.Text.Encodings.Web.xml",
-        "runtimes/wasi/lib/net10.0/System.Text.Encodings.Web.dll",
-        "runtimes/wasi/lib/net10.0/System.Text.Encodings.Web.xml",
-        "runtimes/win/lib/net9.0/System.Text.Encodings.Web.dll",
-        "runtimes/win/lib/net9.0/System.Text.Encodings.Web.xml",
-        "system.text.encodings.web.10.0.15.nupkg.sha512",
+        "system.text.encodings.web.8.0.0.nupkg.sha512",
         "system.text.encodings.web.nuspec",
         "useSharedDesignerContext.txt"
       ]
     },
-    "System.Text.Json/10.0.15": {
-      "sha512": "KUTJbYaWXRanRCxW46HMH/UnBpLuerq+xrnfWOep0JpUzPRfYdZ4X0DoMOFEkoZQUeFusPdVFLf92L8Agq+3Zg==",
+    "System.Text.Json/8.0.4": {
+      "sha512": "bAkhgDJ88XTsqczoxEMliSrpijKZHhbJQldhAmObj/RbrN3sU5dcokuXmWJWsdQAhiMJ9bTayWsL1C9fbbCRhw==",
       "type": "package",
-      "path": "system.text.json/10.0.15",
+      "path": "system.text.json/8.0.4",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
         "Icon.png",
+        "LICENSE.TXT",
         "PACKAGE.md",
         "THIRD-PARTY-NOTICES.TXT",
         "analyzers/dotnet/roslyn3.11/cs/System.Text.Json.SourceGeneration.dll",
@@ -1106,57 +470,72 @@
         "analyzers/dotnet/roslyn4.4/cs/zh-Hant/System.Text.Json.SourceGeneration.resources.dll",
         "buildTransitive/net461/System.Text.Json.targets",
         "buildTransitive/net462/System.Text.Json.targets",
-        "buildTransitive/net8.0/System.Text.Json.targets",
+        "buildTransitive/net6.0/System.Text.Json.targets",
         "buildTransitive/netcoreapp2.0/System.Text.Json.targets",
         "buildTransitive/netstandard2.0/System.Text.Json.targets",
-        "lib/net10.0/System.Text.Json.dll",
-        "lib/net10.0/System.Text.Json.xml",
         "lib/net462/System.Text.Json.dll",
         "lib/net462/System.Text.Json.xml",
+        "lib/net6.0/System.Text.Json.dll",
+        "lib/net6.0/System.Text.Json.xml",
+        "lib/net7.0/System.Text.Json.dll",
+        "lib/net7.0/System.Text.Json.xml",
         "lib/net8.0/System.Text.Json.dll",
         "lib/net8.0/System.Text.Json.xml",
-        "lib/net9.0/System.Text.Json.dll",
-        "lib/net9.0/System.Text.Json.xml",
         "lib/netstandard2.0/System.Text.Json.dll",
         "lib/netstandard2.0/System.Text.Json.xml",
-        "system.text.json.10.0.15.nupkg.sha512",
+        "system.text.json.8.0.4.nupkg.sha512",
         "system.text.json.nuspec",
         "useSharedDesignerContext.txt"
       ]
     },
-    "System.Threading.Channels/11.0.0": {
-      "sha512": "cnmBnl7mCHTyJkJwRo5TdeACGtgXJSqizUml0QYZdbatRk34D+QSA0bdOqABhGwm1Ar0CfWzxweKWn620rEEWA==",
+    "System.ValueTuple/4.5.0": {
+      "sha512": "okurQJO6NRE/apDIP23ajJ0hpiNmJ+f0BwOlB/cSqTLQlw5upkf+5+96+iG2Jw40G1fCVCyPz/FhIABUjMR+RQ==",
       "type": "package",
-      "path": "system.threading.channels/11.0.0",
+      "path": "system.valuetuple/4.5.0",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
-        "Icon.png",
-        "PACKAGE.md",
+        "LICENSE.TXT",
         "THIRD-PARTY-NOTICES.TXT",
-        "buildTransitive/net10.0/_._",
-        "buildTransitive/net461/System.Threading.Channels.targets",
-        "buildTransitive/net462/_._",
-        "buildTransitive/netcoreapp2.0/System.Threading.Channels.targets",
-        "lib/net10.0/System.Threading.Channels.dll",
-        "lib/net10.0/System.Threading.Channels.xml",
-        "lib/net11.0/System.Threading.Channels.dll",
-        "lib/net11.0/System.Threading.Channels.xml",
-        "lib/net462/System.Threading.Channels.dll",
-        "lib/net462/System.Threading.Channels.xml",
-        "lib/netstandard2.0/System.Threading.Channels.dll",
-        "lib/netstandard2.0/System.Threading.Channels.xml",
-        "lib/netstandard2.1/System.Threading.Channels.dll",
-        "lib/netstandard2.1/System.Threading.Channels.xml",
-        "system.threading.channels.11.0.0.nupkg.sha512",
-        "system.threading.channels.nuspec",
-        "useSharedDesignerContext.txt"
+        "lib/MonoAndroid10/_._",
+        "lib/MonoTouch10/_._",
+        "lib/net461/System.ValueTuple.dll",
+        "lib/net461/System.ValueTuple.xml",
+        "lib/net47/System.ValueTuple.dll",
+        "lib/net47/System.ValueTuple.xml",
+        "lib/netcoreapp2.0/_._",
+        "lib/netstandard1.0/System.ValueTuple.dll",
+        "lib/netstandard1.0/System.ValueTuple.xml",
+        "lib/netstandard2.0/_._",
+        "lib/portable-net40+sl4+win8+wp8/System.ValueTuple.dll",
+        "lib/portable-net40+sl4+win8+wp8/System.ValueTuple.xml",
+        "lib/uap10.0.16299/_._",
+        "lib/xamarinios10/_._",
+        "lib/xamarinmac20/_._",
+        "lib/xamarintvos10/_._",
+        "lib/xamarinwatchos10/_._",
+        "ref/MonoAndroid10/_._",
+        "ref/MonoTouch10/_._",
+        "ref/net461/System.ValueTuple.dll",
+        "ref/net47/System.ValueTuple.dll",
+        "ref/netcoreapp2.0/_._",
+        "ref/netstandard2.0/_._",
+        "ref/portable-net40+sl4+win8+wp8/System.ValueTuple.dll",
+        "ref/uap10.0.16299/_._",
+        "ref/xamarinios10/_._",
+        "ref/xamarinmac20/_._",
+        "ref/xamarintvos10/_._",
+        "ref/xamarinwatchos10/_._",
+        "system.valuetuple.4.5.0.nupkg.sha512",
+        "system.valuetuple.nuspec",
+        "useSharedDesignerContext.txt",
+        "version.txt"
       ]
     }
   },
   "projectFileDependencyGroups": {
     "net8.0-windows7.0": [
-      "ReactiveUI >= 28.1.0"
+      "ReactiveUI.Wpf >= 20.1.63"
     ]
   },
   "packageFolders": {
@@ -1203,9 +582,9 @@
       "net8.0-windows7.0": {
         "targetAlias": "net8.0-windows",
         "dependencies": {
-          "ReactiveUI": {
+          "ReactiveUI.Wpf": {
             "target": "Package",
-            "version": "[28.1.0, )"
+            "version": "[20.1.63, )"
           }
         },
         "imports": [
@@ -1236,88 +615,8 @@
       "code": "NU1701",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.Core 28.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.Core",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.Disposables 10.4.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.Disposables",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.Primitives 10.4.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.Primitives",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.Primitives.Core 10.4.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.Primitives.Core",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"ReactiveUI.SourceGenerators 7.2.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "ReactiveUI.SourceGenerators",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"Splat 22.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "Splat",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"Splat.Builder 22.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "Splat.Builder",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"Splat.Core 22.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "Splat.Core",
-      "targetGraphs": [
-        "net8.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Пакет \"Splat.Logging 22.1.0\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
-      "libraryId": "Splat.Logging",
+      "message": "Пакет \"ReactiveUI.WPF 20.1.63\" был восстановлен с помощью \".NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1\", а не целевой платформы проекта \"net8.0-windows7.0\". Этот пакет может быть не полностью совместим с вашим проектом.",
+      "libraryId": "ReactiveUI.WPF",
       "targetGraphs": [
         "net8.0-windows7.0"
       ]
