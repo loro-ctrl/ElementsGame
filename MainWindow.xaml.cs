@@ -1,25 +1,12 @@
 ﻿
 using System.Windows;
-using ElementsGame.Models;
-using ElementsGame.Services;
-using ElementsGame.ViewModels;
 
-namespace ElementsGame.Views;
+namespace ElementsGame;
 
-public partial class GameView : Window
+public partial class MainWindow : Window
 {
-    private readonly GameMap _gameMap;
-    private readonly MapRenderer _mapRenderer;
-
-    public GameView()
+    public MainWindow()
     {
         InitializeComponent();
-
-        DataContext = new GameViewModel();
-
-        _gameMap = new GameMap();
-        _mapRenderer = new MapRenderer(GameCanvas);
-
-        _mapRenderer.Draw(_gameMap);
     }
 }
