@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using ElementsGame.Models;
 
 namespace ElementsGame.Services;
@@ -24,11 +23,18 @@ public class PlayerRenderer
     private readonly ImageSource[] _waterJumpUp;
     private readonly ImageSource[] _waterJumpDown;
 
+    private readonly ImageSource _fireCrystalImage;
+    private readonly ImageSource _waterCrystalImage;
+
+    private readonly ImageSource _lockedDoorImage;
+    private readonly ImageSource _closedDoorImage;
+    private readonly ImageSource _openDoorImage;
+
     private bool _fireFacingLeft;
     private bool _waterFacingLeft;
 
-    private readonly List<Polygon> _crystalShapes = new();
-    private readonly List<Rectangle> _doorShapes = new();
+    private readonly List<Image> _crystalShapes = new();
+    private readonly List<Image> _doorShapes = new();
 
     private readonly TextBlock _fireCounter;
     private readonly TextBlock _waterCounter;
@@ -37,6 +43,12 @@ public class PlayerRenderer
 
     private const double SpriteWidth = 300;
     private const double SpriteHeight = 300;
+
+    private const double CrystalWidth = 32;
+    private const double CrystalHeight = 32;
+
+    private const double DoorVisualWidth = 48;
+    private const double DoorVisualHeight = 64;
 
     public PlayerRenderer(Canvas canvas, GameMap map)
     {
@@ -66,9 +78,26 @@ public class PlayerRenderer
         _waterJumpDown = LoadFrames(
             "characters/water/05_j_down", "j_down", 3);
 
+        // Загружаем текстуры кристаллов
+        _fireCrystalImage = SpriteLoader.Load(
+            "collectibles/gem_red.png");
+
+        _waterCrystalImage = SpriteLoader.Load(
+            "collectibles/gem_green.png");
+
+        // Загружаем текстуры дверей
+        _lockedDoorImage = SpriteLoader.Load(
+            "doors/door_locked.png");
+
+        _closedDoorImage = SpriteLoader.Load(
+            "doors/door_closed.png");
+
+        _openDoorImage = SpriteLoader.Load(
+            "doors/door_open.png");
+
         // Создаём изображения персонажей
-        _fireShape = CreateSprite();
-        _waterShape = CreateSprite();
+        _fireShape = CreateSprite(SpriteWidth, SpriteHeight);
+        _waterShape = CreateSprite(SpriteWidth, SpriteHeight);
 
         canvas.Children.Add(_fireShape);
         canvas.Children.Add(_waterShape);
@@ -76,49 +105,38 @@ public class PlayerRenderer
         // Создаём двери
         foreach (Door door in map.Doors)
         {
-            Color doorColor = door.Type == CrystalType.Fire
-                ? Color.FromRgb(255, 75, 55)
-                : Color.FromRgb(65, 165, 255);
+            Image doorShape = CreateSprite(
+                DoorVisualWidth,
+                DoorVisualHeight);
 
-            Rectangle doorShape = new Rectangle
-            {
-                Width = Door.Width,
-                Height = Door.Height,
-                Fill = new SolidColorBrush(
-                    Color.FromArgb(100, 40, 40, 40)),
-                Stroke = new SolidColorBrush(doorColor),
-                StrokeThickness = 3
-            };
+            doorShape.Source = _lockedDoorImage;
 
             _doorShapes.Add(doorShape);
             canvas.Children.Add(doorShape);
 
-            Canvas.SetLeft(doorShape, door.X);
-            Canvas.SetTop(doorShape, door.Y);
+            Canvas.SetLeft(
+                doorShape,
+                door.X - (DoorVisualWidth - Door.Width) / 2);
+
+            Canvas.SetTop(
+                doorShape,
+                door.Y - (DoorVisualHeight - Door.Height));
         }
 
         // Создаём кристаллы
         foreach (Crystal crystal in map.Crystals)
         {
-            Polygon shape = new Polygon
-            {
-                Points = new PointCollection
-                {
-                    new Point(8, 0),
-                    new Point(16, 8),
-                    new Point(8, 16),
-                    new Point(0, 8)
-                },
-                Fill = new SolidColorBrush(
-                    crystal.Type == CrystalType.Fire
-                        ? Color.FromRgb(255, 65, 65)
-                        : Color.FromRgb(65, 190, 255)),
-                Stroke = Brushes.White,
-                StrokeThickness = 1
-            };
+            Image crystalShape = CreateSprite(
+                CrystalWidth,
+                CrystalHeight);
 
-            _crystalShapes.Add(shape);
-            canvas.Children.Add(shape);
+            crystalShape.Source =
+                crystal.Type == CrystalType.Fire
+                    ? _fireCrystalImage
+                    : _waterCrystalImage;
+
+            _crystalShapes.Add(crystalShape);
+            canvas.Children.Add(crystalShape);
         }
 
         // Счётчик Огня
@@ -195,12 +213,14 @@ public class PlayerRenderer
         return frames;
     }
 
-    private static Image CreateSprite()
+    private static Image CreateSprite(
+        double width,
+        double height)
     {
         Image image = new Image
         {
-            Width = SpriteWidth,
-            Height = SpriteHeight,
+            Width = width,
+            Height = height,
             Stretch = Stretch.Uniform,
             RenderTransformOrigin = new Point(0.5, 0.5),
             RenderTransform = new ScaleTransform(1, 1)
@@ -217,7 +237,8 @@ public class PlayerRenderer
         ImageSource[] frames,
         int frameDuration)
     {
-        long frameNumber = Environment.TickCount64 / frameDuration;
+        long frameNumber =
+            Environment.TickCount64 / frameDuration;
 
         int index = (int)(frameNumber % frames.Length);
 
@@ -265,9 +286,14 @@ public class PlayerRenderer
             facingLeft ? -1 : 1,
             1);
 
-        // Размещаем изображение над физическим хитбоксом
-        Canvas.SetLeft(image, player.X - (SpriteWidth - 24) / 2);
-        Canvas.SetTop(image, player.Y - (SpriteHeight - 28) + 80);
+        // Сохраняем индивидуальную калибровку персонажей
+        Canvas.SetLeft(
+            image,
+            player.X - (SpriteWidth - 24) / 2);
+
+        Canvas.SetTop(
+            image,
+            player.Y - (SpriteHeight - 28) + 80);
     }
 
     public void Update(
@@ -304,35 +330,39 @@ public class PlayerRenderer
         for (int i = 0; i < crystals.Count; i++)
         {
             Crystal crystal = crystals[i];
-            Polygon shape = _crystalShapes[i];
+            Image shape = _crystalShapes[i];
 
             shape.Visibility = crystal.IsCollected
                 ? Visibility.Hidden
                 : Visibility.Visible;
 
-            Canvas.SetLeft(shape, crystal.X);
-            Canvas.SetTop(shape, crystal.Y);
+            Canvas.SetLeft(
+                shape,
+                crystal.X - (CrystalWidth - Crystal.Size) / 2);
+
+            Canvas.SetTop(
+                shape,
+                crystal.Y - (CrystalHeight - Crystal.Size) / 2);
         }
 
         // Двери
         for (int i = 0; i < doors.Count; i++)
         {
             Door door = doors[i];
-            Rectangle shape = _doorShapes[i];
+            Image shape = _doorShapes[i];
 
-            Color doorColor = door.Type == CrystalType.Fire
-                ? Color.FromRgb(255, 75, 55)
-                : Color.FromRgb(65, 165, 255);
-
-            shape.Fill = new SolidColorBrush(
-                allCrystalsCollected
-                    ? Color.FromArgb(180, 40, 40, 40)
-                    : Color.FromArgb(100, 20, 20, 20));
-
-            shape.Stroke = new SolidColorBrush(
-                door.IsReached
-                    ? Colors.LimeGreen
-                    : doorColor);
+            if (door.IsReached)
+            {
+                shape.Source = _openDoorImage;
+            }
+            else if (allCrystalsCollected)
+            {
+                shape.Source = _closedDoorImage;
+            }
+            else
+            {
+                shape.Source = _lockedDoorImage;
+            }
         }
 
         // Счётчики
