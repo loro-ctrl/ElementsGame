@@ -58,7 +58,10 @@ public class PlayerRenderer
 
     private double _animationTime;
 
-    public PlayerRenderer(Canvas canvas, GameMap map)
+    public PlayerRenderer(
+        Canvas worldCanvas,
+        Canvas hudCanvas,
+        GameMap map)
     {
         _fireIdle = LoadFrames("characters/fire/01_idle", "idle_", 8);
         _fireRun = LoadFrames("characters/fire/02_run", "run_", 8);
@@ -112,10 +115,10 @@ public class PlayerRenderer
             Visibility = Visibility.Collapsed
         };
 
-        canvas.Children.Add(_fireCounter);
-        canvas.Children.Add(_waterCounter);
-        canvas.Children.Add(_statusText);
-        canvas.Children.Add(_completionText);
+        hudCanvas.Children.Add(_fireCounter);
+        hudCanvas.Children.Add(_waterCounter);
+        hudCanvas.Children.Add(_statusText);
+        hudCanvas.Children.Add(_completionText);
 
         Canvas.SetLeft(_fireCounter, 15);
         Canvas.SetTop(_fireCounter, 10);
@@ -129,7 +132,6 @@ public class PlayerRenderer
         Canvas.SetLeft(_completionText, 250);
         Canvas.SetTop(_completionText, 200);
 
-        // Создаём по три сердечка для каждого персонажа
         for (int i = 0; i < MaxLives; i++)
         {
             Image fireHeart = CreateSprite(HeartSize, HeartSize);
@@ -138,26 +140,19 @@ public class PlayerRenderer
             fireHeart.Source = _heartImage;
             waterHeart.Source = _heartImage;
 
-            // Различаем героев оттенком сердечек
             fireHeart.Opacity = 1.0;
             waterHeart.Opacity = 0.75;
 
             _fireHearts.Add(fireHeart);
             _waterHearts.Add(waterHeart);
 
-            canvas.Children.Add(fireHeart);
-            canvas.Children.Add(waterHeart);
+            hudCanvas.Children.Add(fireHeart);
+            hudCanvas.Children.Add(waterHeart);
 
-            Canvas.SetLeft(
-                fireHeart,
-                150 + i * HeartSpacing);
-
+            Canvas.SetLeft(fireHeart, 150 + i * HeartSpacing);
             Canvas.SetTop(fireHeart, 8);
 
-            Canvas.SetLeft(
-                waterHeart,
-                150 + i * HeartSpacing);
-
+            Canvas.SetLeft(waterHeart, 150 + i * HeartSpacing);
             Canvas.SetTop(waterHeart, 33);
         }
 
@@ -168,7 +163,7 @@ public class PlayerRenderer
                 DoorVisualHeight);
 
             _doorShapes.Add(doorShape);
-            canvas.Children.Add(doorShape);
+            worldCanvas.Children.Add(doorShape);
         }
 
         foreach (Crystal crystal in map.Crystals)
@@ -178,11 +173,11 @@ public class PlayerRenderer
                 CrystalHeight);
 
             _crystalShapes.Add(crystalShape);
-            canvas.Children.Add(crystalShape);
+            worldCanvas.Children.Add(crystalShape);
         }
 
-        canvas.Children.Add(_fireShape);
-        canvas.Children.Add(_waterShape);
+        worldCanvas.Children.Add(_fireShape);
+        worldCanvas.Children.Add(_waterShape);
 
         Panel.SetZIndex(_fireShape, 10);
         Panel.SetZIndex(_waterShape, 10);

@@ -17,14 +17,13 @@ public class GameEngine
     public int FireCrystalsCollected { get; private set; }
     public int WaterCrystalsCollected { get; private set; }
 
-    // Система жизней
     public const int StartingLives = 3;
 
     public int FireLives { get; private set; } = StartingLives;
     public int WaterLives { get; private set; } = StartingLives;
 
-    // Поражение наступает, если хотя бы один герой потерял все жизни
     public bool GameOver { get; private set; }
+    public bool GameCompleted { get; private set; }
 
     public bool AllCrystalsCollected
     {
@@ -40,14 +39,6 @@ public class GameEngine
         }
     }
 
-    public bool GameCompleted { get; private set; }
-
-    private const float FireStartX = 64f;
-    private const float FireStartY = 420f;
-
-    private const float WaterStartX = 704f;
-    private const float WaterStartY = 420f;
-
     private const float MoveSpeed = 190f;
     private const float Gravity = 1400f;
     private const float JumpForce = -430f;
@@ -58,12 +49,18 @@ public class GameEngine
         _map = map;
 
         FirePlayer = new Player(
-            FireStartX, FireStartY,
-            Key.A, Key.D, Key.W);
+            map.FireSpawnX,
+            map.FireSpawnY,
+            Key.A,
+            Key.D,
+            Key.W);
 
         WaterPlayer = new Player(
-            WaterStartX, WaterStartY,
-            Key.Left, Key.Right, Key.Up);
+            map.WaterSpawnX,
+            map.WaterSpawnY,
+            Key.Left,
+            Key.Right,
+            Key.Up);
     }
 
     public void Update(HashSet<Key> pressedKeys, float deltaTime)
@@ -114,14 +111,14 @@ public class GameEngine
         bool jumpPressed,
         float deltaTime)
     {
-        // Горизонтальное движение
+        // Горизонтальное движение.
         float direction = 0;
 
         if (pressedKeys.Contains(player.LeftKey))
-            direction -= 1;
+            direction--;
 
         if (pressedKeys.Contains(player.RightKey))
-            direction += 1;
+            direction++;
 
         player.VelocityX = direction * MoveSpeed;
 
@@ -134,16 +131,19 @@ public class GameEngine
             _map.Width * GameMap.TileSize - player.Width);
 
         if (IsColliding(player))
+        {
             player.X = previousX;
+            player.VelocityX = 0;
+        }
 
-        // Прыжок
+        // Прыжок.
         if (jumpPressed && player.IsOnGround)
         {
             player.VelocityY = JumpForce;
             player.IsOnGround = false;
         }
 
-        // Гравитация
+        // Вертикальное движение.
         float previousY = player.Y;
 
         player.VelocityY = Math.Min(
@@ -160,27 +160,32 @@ public class GameEngine
 
         player.IsOnGround = false;
 
-        // Столкновение с платформами
         if (IsColliding(player))
         {
             if (player.VelocityY > 0)
+            {
+                player.Y = previousY;
                 player.IsOnGround = true;
+            }
+            else
+            {
+                player.Y = previousY;
+            }
 
-            player.Y = previousY;
             player.VelocityY = 0;
         }
 
-        // Смерть при падении за пределы карты
-        float worldBottom = _map.Height * GameMap.TileSize;
-
-        if (player.Y > worldBottom + player.Height)
+        // Проверяем опасную жидкость.
+        if (IsTouchingHazard(player))
         {
             KillPlayer(player);
             return;
         }
 
-        // Смерть при попадании в опасную жидкость
-        if (IsTouchingHazard(player))
+        // Падение за пределы мира.
+        float worldBottom = _map.Height * GameMap.TileSize;
+
+        if (player.Y > worldBottom + player.Height)
         {
             KillPlayer(player);
         }
@@ -189,20 +194,24 @@ public class GameEngine
     private bool IsColliding(Player player)
     {
         int startX = Math.Max(
-            0, (int)Math.Floor(player.X / GameMap.TileSize));
+            0,
+            (int)Math.Floor(player.X / GameMap.TileSize));
 
         int endX = Math.Min(
             _map.Width - 1,
             (int)Math.Floor(
-                (player.X + player.Width - 0.01f) / GameMap.TileSize));
+                (player.X + player.Width - 0.01f) /
+                GameMap.TileSize));
 
         int startY = Math.Max(
-            0, (int)Math.Floor(player.Y / GameMap.TileSize));
+            0,
+            (int)Math.Floor(player.Y / GameMap.TileSize));
 
         int endY = Math.Min(
             _map.Height - 1,
             (int)Math.Floor(
-                (player.Y + player.Height - 0.01f) / GameMap.TileSize));
+                (player.Y + player.Height - 0.01f) /
+                GameMap.TileSize));
 
         for (int y = startY; y <= endY; y++)
         {
@@ -224,20 +233,24 @@ public class GameEngine
     private bool IsTouchingHazard(Player player)
     {
         int startX = Math.Max(
-            0, (int)Math.Floor(player.X / GameMap.TileSize));
+            0,
+            (int)Math.Floor(player.X / GameMap.TileSize));
 
         int endX = Math.Min(
             _map.Width - 1,
             (int)Math.Floor(
-                (player.X + player.Width - 0.01f) / GameMap.TileSize));
+                (player.X + player.Width - 0.01f) /
+                GameMap.TileSize));
 
         int startY = Math.Max(
-            0, (int)Math.Floor(player.Y / GameMap.TileSize));
+            0,
+            (int)Math.Floor(player.Y / GameMap.TileSize));
 
         int endY = Math.Min(
             _map.Height - 1,
             (int)Math.Floor(
-                (player.Y + player.Height - 0.01f) / GameMap.TileSize));
+                (player.Y + player.Height - 0.01f) /
+                GameMap.TileSize));
 
         bool isFirePlayer = ReferenceEquals(player, FirePlayer);
 
@@ -258,19 +271,13 @@ public class GameEngine
         return false;
     }
 
-    // Обработка смерти
     private void KillPlayer(Player player)
     {
         if (ReferenceEquals(player, FirePlayer))
-        {
             FireLives--;
-        }
         else
-        {
             WaterLives--;
-        }
 
-        // Если жизни закончились — поражение
         if (FireLives <= 0 || WaterLives <= 0)
         {
             FireLives = Math.Max(0, FireLives);
@@ -280,22 +287,20 @@ public class GameEngine
             return;
         }
 
-        // Если жизни остались — возрождаем героя
         RespawnPlayer(player);
     }
 
-    // Возрождение персонажа
     private void RespawnPlayer(Player player)
     {
         if (ReferenceEquals(player, FirePlayer))
         {
-            player.X = FireStartX;
-            player.Y = FireStartY;
+            player.X = _map.FireSpawnX;
+            player.Y = _map.FireSpawnY;
         }
         else
         {
-            player.X = WaterStartX;
-            player.Y = WaterStartY;
+            player.X = _map.WaterSpawnX;
+            player.Y = _map.WaterSpawnY;
         }
 
         player.VelocityX = 0;
@@ -303,7 +308,6 @@ public class GameEngine
         player.IsOnGround = true;
     }
 
-    // Сбор кристаллов
     private void CollectCrystals(Player player, CrystalType type)
     {
         const float pickupWidth = 48f;
@@ -341,7 +345,6 @@ public class GameEngine
         }
     }
 
-    // Проверяем достижение дверей
     private void CheckDoors()
     {
         if (!AllCrystalsCollected)

@@ -21,7 +21,13 @@ public partial class GameView : Window
     private readonly HashSet<Key> _pressedKeys = new();
     private readonly Stopwatch _stopwatch = new();
 
+    private readonly ScaleTransform _cameraScale = new(1, 1);
+    private readonly TranslateTransform _cameraTransform = new();
+
     private readonly int _level;
+
+    private const double ViewportWidth = 800;
+    private const double ViewportHeight = 480;
 
     private bool _renderingStarted;
     private bool _victoryShown;
@@ -43,16 +49,30 @@ public partial class GameView : Window
 
         _gameMap = new GameMap(_level);
 
-        _mapRenderer = new MapRenderer(GameCanvas);
+        WorldCanvas.Width = _gameMap.Width * GameMap.TileSize;
+        WorldCanvas.Height = _gameMap.Height * GameMap.TileSize;
+
+        TransformGroup cameraGroup = new();
+
+        cameraGroup.Children.Add(_cameraScale);
+        cameraGroup.Children.Add(_cameraTransform);
+
+        WorldCanvas.RenderTransform = cameraGroup;
+
+        _mapRenderer = new MapRenderer(WorldCanvas);
         _mapRenderer.Draw(_gameMap);
 
         _gameEngine = new GameEngine(_gameMap);
 
         _playerRenderer = new PlayerRenderer(
-            GameCanvas,
+            WorldCanvas,
+            HudCanvas,
             _gameMap);
 
         UpdateVisuals();
+
+        // Сразу выставляем камеру так, чтобы были видны оба героя.
+        UpdateCamera(1);
 
         PreviewKeyDown += OnKeyDown;
         PreviewKeyUp += OnKeyUp;
@@ -80,6 +100,8 @@ public partial class GameView : Window
 
         _gameEngine.Update(_pressedKeys, deltaTime);
 
+        UpdateCamera(deltaTime);
+
         UpdateVisuals();
 
         if (_gameEngine.GameCompleted && !_victoryShown)
@@ -91,6 +113,77 @@ public partial class GameView : Window
         {
             ShowGameOverScreen();
         }
+    }
+
+    private void UpdateCamera(float deltaTime)
+    {
+        double worldWidth = _gameMap.Width * GameMap.TileSize;
+        double worldHeight = _gameMap.Height * GameMap.TileSize;
+
+        double fireCenter =
+            _gameEngine.FirePlayer.X + 12;
+
+        double waterCenter =
+            _gameEngine.WaterPlayer.X + 12;
+
+        double playersCenter =
+            (fireCenter + waterCenter) / 2.0;
+
+        double playersDistance =
+            Math.Abs(waterCenter - fireCenter);
+
+        // Чем дальше герои друг от друга, тем сильнее камера отдаляется.
+        double requiredWidth = playersDistance + 180;
+
+        double desiredScale = Math.Min(
+            1.0,
+            ViewportWidth / requiredWidth);
+
+        // Не позволяем камере приближаться слишком близко.
+        desiredScale = Math.Max(0.5, desiredScale);
+
+        double smoothing = Math.Min(1, deltaTime * 5);
+
+        _cameraScale.ScaleX +=
+            (desiredScale - _cameraScale.ScaleX) * smoothing;
+
+        _cameraScale.ScaleY +=
+            (desiredScale - _cameraScale.ScaleY) * smoothing;
+
+        double scaledWorldWidth =
+            worldWidth * _cameraScale.ScaleX;
+
+        double scaledWorldHeight =
+            worldHeight * _cameraScale.ScaleY;
+
+        // Центрируем героев по горизонтали.
+        double desiredX =
+            ViewportWidth / 2.0 -
+            playersCenter * _cameraScale.ScaleX;
+
+        // Не показываем пространство за границами карты.
+        if (scaledWorldWidth <= ViewportWidth)
+        {
+            desiredX =
+                (ViewportWidth - scaledWorldWidth) / 2.0;
+        }
+        else
+        {
+            desiredX = Math.Clamp(
+                desiredX,
+                ViewportWidth - scaledWorldWidth,
+                0);
+        }
+
+        // Центрируем карту по вертикали.
+        double desiredY =
+            (ViewportHeight - scaledWorldHeight) / 2.0;
+
+        _cameraTransform.X +=
+            (desiredX - _cameraTransform.X) * smoothing;
+
+        _cameraTransform.Y +=
+            (desiredY - _cameraTransform.Y) * smoothing;
     }
 
     private void UpdateVisuals()
@@ -120,6 +213,7 @@ public partial class GameView : Window
         if (_level < 3)
         {
             VictoryTitle.Text = $"LEVEL {_level} COMPLETED!";
+
             VictoryDescription.Text =
                 "Оба героя добрались до своих дверей!\nОтличная работа!";
 
@@ -128,6 +222,7 @@ public partial class GameView : Window
         else
         {
             VictoryTitle.Text = "GAME COMPLETED!";
+
             VictoryDescription.Text =
                 "Вы прошли все три уровня!\nElements: Two Souls завершена!";
 

@@ -32,17 +32,30 @@
                 BorderThickness="2"
                 CornerRadius="8">
 
-			<Grid>
+			<Grid ClipToBounds="True">
+
 				<Viewbox Stretch="Uniform">
-					<Grid Width="800" Height="480">
+					<Grid Width="800"
+                          Height="480"
+                          ClipToBounds="True">
 
 						<Image Source="/Resources/Sprites/background/cave_wall_bg.png"
                                Stretch="Fill"
                                RenderOptions.BitmapScalingMode="NearestNeighbor"/>
 
-						<Canvas x:Name="GameCanvas"
+						<!-- Игровой мир. Его ширина задаётся в GameView.cs -->
+						<Canvas x:Name="WorldCanvas"
+                                Width="1280"
+                                Height="480"
+                                ClipToBounds="True"
+                                RenderTransformOrigin="0,0"/>
+
+						<!-- Интерфейс остаётся неподвижным при движении камеры -->
+						<Canvas x:Name="HudCanvas"
                                 Width="800"
-                                Height="480"/>
+                                Height="480"
+                                IsHitTestVisible="False"/>
+
 					</Grid>
 				</Viewbox>
 
@@ -161,6 +174,7 @@
 						</StackPanel>
 					</Border>
 				</Grid>
+
 			</Grid>
 		</Border>
 
