@@ -108,6 +108,59 @@
 						</StackPanel>
 					</Border>
 				</Grid>
+
+				<!-- Экран поражения -->
+				<Grid x:Name="GameOverOverlay"
+                      Visibility="Collapsed"
+                      Background="#E5090D18">
+
+					<Border Background="#252B38"
+                            BorderBrush="#B94A52"
+                            BorderThickness="2"
+                            CornerRadius="14"
+                            Padding="35"
+                            Width="430"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+						<StackPanel HorizontalAlignment="Center">
+
+							<TextBlock x:Name="GameOverTitle"
+                                       Text="GAME OVER!"
+                                       Foreground="#FF6666"
+                                       FontSize="34"
+                                       FontWeight="Bold"
+                                       TextAlignment="Center"
+                                       Margin="0,0,0,15"/>
+
+							<TextBlock x:Name="GameOverDescription"
+                                       Text="Вы потеряли все жизни!"
+                                       Foreground="White"
+                                       FontSize="16"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,25"/>
+
+							<Button Content="ПОПРОБОВАТЬ СНОВА"
+                                    Width="240"
+                                    Height="44"
+                                    Margin="0,5"
+                                    Background="#A83F49"
+                                    Foreground="White"
+                                    FontWeight="Bold"
+                                    Click="GameOverRestartButton_Click"/>
+
+							<Button Content="ВЫХОД"
+                                    Width="220"
+                                    Height="36"
+                                    Margin="0,15,0,0"
+                                    Background="#303847"
+                                    Foreground="White"
+                                    Click="ExitButton_Click"/>
+
+						</StackPanel>
+					</Border>
+				</Grid>
 			</Grid>
 		</Border>
 

@@ -17,6 +17,15 @@ public class GameEngine
     public int FireCrystalsCollected { get; private set; }
     public int WaterCrystalsCollected { get; private set; }
 
+    // Система жизней
+    public const int StartingLives = 3;
+
+    public int FireLives { get; private set; } = StartingLives;
+    public int WaterLives { get; private set; } = StartingLives;
+
+    // Поражение наступает, если хотя бы один герой потерял все жизни
+    public bool GameOver { get; private set; }
+
     public bool AllCrystalsCollected
     {
         get
@@ -59,7 +68,7 @@ public class GameEngine
 
     public void Update(HashSet<Key> pressedKeys, float deltaTime)
     {
-        if (GameCompleted)
+        if (GameCompleted || GameOver)
             return;
 
         bool fireJumpPressed =
@@ -70,8 +79,23 @@ public class GameEngine
             pressedKeys.Contains(WaterPlayer.JumpKey) &&
             !_previousKeys.Contains(WaterPlayer.JumpKey);
 
-        UpdatePlayer(FirePlayer, pressedKeys, fireJumpPressed, deltaTime);
-        UpdatePlayer(WaterPlayer, pressedKeys, waterJumpPressed, deltaTime);
+        UpdatePlayer(
+            FirePlayer,
+            pressedKeys,
+            fireJumpPressed,
+            deltaTime);
+
+        if (GameOver)
+            return;
+
+        UpdatePlayer(
+            WaterPlayer,
+            pressedKeys,
+            waterJumpPressed,
+            deltaTime);
+
+        if (GameOver)
+            return;
 
         CollectCrystals(FirePlayer, CrystalType.Fire);
         CollectCrystals(WaterPlayer, CrystalType.Water);
@@ -146,10 +170,19 @@ public class GameEngine
             player.VelocityY = 0;
         }
 
-        // Проверка опасных поверхностей
+        // Смерть при падении за пределы карты
+        float worldBottom = _map.Height * GameMap.TileSize;
+
+        if (player.Y > worldBottom + player.Height)
+        {
+            KillPlayer(player);
+            return;
+        }
+
+        // Смерть при попадании в опасную жидкость
         if (IsTouchingHazard(player))
         {
-            RespawnPlayer(player);
+            KillPlayer(player);
         }
     }
 
@@ -225,6 +258,33 @@ public class GameEngine
         return false;
     }
 
+    // Обработка смерти
+    private void KillPlayer(Player player)
+    {
+        if (ReferenceEquals(player, FirePlayer))
+        {
+            FireLives--;
+        }
+        else
+        {
+            WaterLives--;
+        }
+
+        // Если жизни закончились — поражение
+        if (FireLives <= 0 || WaterLives <= 0)
+        {
+            FireLives = Math.Max(0, FireLives);
+            WaterLives = Math.Max(0, WaterLives);
+
+            GameOver = true;
+            return;
+        }
+
+        // Если жизни остались — возрождаем героя
+        RespawnPlayer(player);
+    }
+
+    // Возрождение персонажа
     private void RespawnPlayer(Player player)
     {
         if (ReferenceEquals(player, FirePlayer))
@@ -243,7 +303,7 @@ public class GameEngine
         player.IsOnGround = true;
     }
 
-    // Сбор кристаллов с увеличенной зоной подбора
+    // Сбор кристаллов
     private void CollectCrystals(Player player, CrystalType type)
     {
         const float pickupWidth = 48f;
@@ -284,7 +344,6 @@ public class GameEngine
     // Проверяем достижение дверей
     private void CheckDoors()
     {
-        // Двери закрыты, пока не собраны все кристаллы
         if (!AllCrystalsCollected)
             return;
 

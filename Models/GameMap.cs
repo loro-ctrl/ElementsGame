@@ -18,7 +18,7 @@ public class GameMap
 
     public GameMap(int level = 1)
     {
-        Level = level;
+        Level = level < 1 ? 1 : level > 3 ? 3 : level;
 
         Width = 25;
         Height = 15;
@@ -32,68 +32,75 @@ public class GameMap
 
     private void GenerateLevel()
     {
-        // Нижняя поверхность
+        // Основной пол.
         for (int x = 0; x < Width; x++)
-        {
-            Tiles[Height - 1, x] = TileType.Ground;
-        }
+            Tiles[14, x] = TileType.Ground;
 
-        // Лава
-        for (int x = 8; x < 12; x++)
-        {
-            Tiles[Height - 2, x] = TileType.Lava;
-        }
-
-        // Вода
-        for (int x = 14; x < 18; x++)
-        {
-            Tiles[Height - 2, x] = TileType.Water;
-        }
-
+        // Опасные участки на полу.
         switch (Level)
         {
             case 1:
-                // Первый уровень — исходная карта
-                AddPlatform(3, 10, 5);
-                AddPlatform(10, 7, 5);
-                AddPlatform(17, 10, 5);
+                AddHazard(8, 13, 3, TileType.Lava);
+                AddHazard(14, 13, 3, TileType.Water);
+
+                // Невысокие платформы и ступени.
+                AddPlatform(3, 12, 4);
+                AddPlatform(7, 10, 4);
+                AddPlatform(12, 12, 4);
+                AddPlatform(16, 10, 4);
+                AddPlatform(20, 12, 3);
                 break;
 
             case 2:
-                // Второй уровень
-                AddPlatform(2, 11, 5);
-                AddPlatform(7, 9, 4);
-                AddPlatform(12, 7, 5);
-                AddPlatform(18, 9, 5);
-                AddPlatform(5, 5, 4);
+                AddHazard(6, 13, 4, TileType.Lava);
+                AddHazard(13, 13, 4, TileType.Water);
+                AddHazard(20, 13, 2, TileType.Lava);
+
+                // Более длинная лестница из платформ.
+                AddPlatform(2, 12, 4);
+                AddPlatform(5, 10, 4);
+                AddPlatform(9, 12, 4);
+                AddPlatform(12, 10, 4);
+                AddPlatform(16, 12, 4);
+                AddPlatform(19, 10, 4);
                 break;
 
             case 3:
-                // Третий уровень
-                AddPlatform(2, 10, 4);
-                AddPlatform(7, 7, 4);
-                AddPlatform(11, 10, 4);
-                AddPlatform(15, 7, 4);
-                AddPlatform(19, 10, 4);
-                AddPlatform(9, 4, 5);
-                break;
+                AddHazard(5, 13, 3, TileType.Water);
+                AddHazard(10, 13, 4, TileType.Lava);
+                AddHazard(17, 13, 3, TileType.Water);
+                AddHazard(21, 13, 2, TileType.Lava);
 
-            default:
-                AddPlatform(3, 10, 5);
-                AddPlatform(10, 7, 5);
-                AddPlatform(17, 10, 5);
+                // Самый сложный маршрут.
+                AddPlatform(2, 12, 3);
+                AddPlatform(5, 10, 3);
+                AddPlatform(8, 12, 3);
+                AddPlatform(11, 10, 3);
+                AddPlatform(14, 12, 3);
+                AddPlatform(17, 10, 3);
+                AddPlatform(20, 12, 3);
+
+                // Верхняя перемычка в центральной части.
+                AddPlatform(10, 8, 4);
                 break;
         }
     }
 
     private void AddPlatform(int startX, int row, int length)
     {
-        for (int x = startX; x < startX + length && x < Width; x++)
+        for (int x = startX; x < startX + length; x++)
         {
-            if (row >= 0 && row < Height - 1)
-            {
+            if (x >= 0 && x < Width && row >= 0 && row < Height)
                 Tiles[row, x] = TileType.Stone;
-            }
+        }
+    }
+
+    private void AddHazard(int startX, int row, int length, TileType type)
+    {
+        for (int x = startX; x < startX + length; x++)
+        {
+            if (x >= 0 && x < Width && row >= 0 && row < Height)
+                Tiles[row, x] = type;
         }
     }
 
@@ -102,35 +109,39 @@ public class GameMap
         switch (Level)
         {
             case 1:
-                Crystals.Add(new Crystal(5 * TileSize + 8, 13 * TileSize - 20, CrystalType.Fire));
-                Crystals.Add(new Crystal(10 * TileSize + 8, 13 * TileSize - 20, CrystalType.Fire));
-                Crystals.Add(new Crystal(16 * TileSize + 8, 13 * TileSize - 20, CrystalType.Water));
-                Crystals.Add(new Crystal(20 * TileSize + 8, 13 * TileSize - 20, CrystalType.Water));
+                AddCrystal(4, 13, CrystalType.Fire);
+                AddCrystal(11, 13, CrystalType.Fire);
+                AddCrystal(18, 13, CrystalType.Water);
+                AddCrystal(22, 13, CrystalType.Water);
                 break;
 
             case 2:
-                Crystals.Add(new Crystal(3 * TileSize + 8, 13 * TileSize - 20, CrystalType.Fire));
-                Crystals.Add(new Crystal(11 * TileSize + 8, 13 * TileSize - 20, CrystalType.Fire));
-                Crystals.Add(new Crystal(17 * TileSize + 8, 13 * TileSize - 20, CrystalType.Water));
-                Crystals.Add(new Crystal(21 * TileSize + 8, 13 * TileSize - 20, CrystalType.Water));
+                AddCrystal(3, 13, CrystalType.Fire);
+                AddCrystal(10, 13, CrystalType.Fire);
+                AddCrystal(17, 13, CrystalType.Water);
+                AddCrystal(22, 13, CrystalType.Water);
                 break;
 
             case 3:
-                Crystals.Add(new Crystal(4 * TileSize + 8, 13 * TileSize - 20, CrystalType.Fire));
-                Crystals.Add(new Crystal(9 * TileSize + 8, 13 * TileSize - 20, CrystalType.Fire));
-                Crystals.Add(new Crystal(18 * TileSize + 8, 13 * TileSize - 20, CrystalType.Water));
-                Crystals.Add(new Crystal(22 * TileSize + 8, 13 * TileSize - 20, CrystalType.Water));
+                AddCrystal(3, 13, CrystalType.Fire);
+                AddCrystal(9, 13, CrystalType.Fire);
+                AddCrystal(16, 13, CrystalType.Water);
+                AddCrystal(22, 13, CrystalType.Water);
                 break;
         }
     }
 
+    private void AddCrystal(int tileX, int tileY, CrystalType type)
+    {
+        float x = tileX * TileSize + 8;
+        float y = tileY * TileSize - 20;
+
+        Crystals.Add(new Crystal(x, y, type));
+    }
+
     private void GenerateDoors()
     {
-        Doors.Add(new Door(
-            0,
-            400,
-            CrystalType.Fire));
-
+        Doors.Add(new Door(0, 400, CrystalType.Fire));
         Doors.Add(new Door(
             Width * TileSize - Door.Width,
             400,

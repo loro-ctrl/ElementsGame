@@ -30,6 +30,11 @@ public class PlayerRenderer
     private readonly ImageSource _closedDoorImage;
     private readonly ImageSource _openDoorImage;
 
+    private readonly ImageSource _heartImage;
+
+    private readonly List<Image> _fireHearts = new();
+    private readonly List<Image> _waterHearts = new();
+
     private readonly List<Image> _crystalShapes = new();
     private readonly List<Image> _doorShapes = new();
 
@@ -46,6 +51,10 @@ public class PlayerRenderer
 
     private const double DoorVisualWidth = 48;
     private const double DoorVisualHeight = 64;
+
+    private const int MaxLives = 3;
+    private const double HeartSize = 20;
+    private const double HeartSpacing = 23;
 
     private double _animationTime;
 
@@ -67,6 +76,8 @@ public class PlayerRenderer
         _lockedDoorImage = SpriteLoader.Load("doors/door_locked.png");
         _closedDoorImage = SpriteLoader.Load("doors/door_closed.png");
         _openDoorImage = SpriteLoader.Load("doors/door_open.png");
+
+        _heartImage = SpriteLoader.Load("collectibles/heart.png");
 
         _fireShape = CreateSprite(SpriteWidth, SpriteHeight);
         _waterShape = CreateSprite(SpriteWidth, SpriteHeight);
@@ -118,16 +129,54 @@ public class PlayerRenderer
         Canvas.SetLeft(_completionText, 250);
         Canvas.SetTop(_completionText, 200);
 
+        // Создаём по три сердечка для каждого персонажа
+        for (int i = 0; i < MaxLives; i++)
+        {
+            Image fireHeart = CreateSprite(HeartSize, HeartSize);
+            Image waterHeart = CreateSprite(HeartSize, HeartSize);
+
+            fireHeart.Source = _heartImage;
+            waterHeart.Source = _heartImage;
+
+            // Различаем героев оттенком сердечек
+            fireHeart.Opacity = 1.0;
+            waterHeart.Opacity = 0.75;
+
+            _fireHearts.Add(fireHeart);
+            _waterHearts.Add(waterHeart);
+
+            canvas.Children.Add(fireHeart);
+            canvas.Children.Add(waterHeart);
+
+            Canvas.SetLeft(
+                fireHeart,
+                150 + i * HeartSpacing);
+
+            Canvas.SetTop(fireHeart, 8);
+
+            Canvas.SetLeft(
+                waterHeart,
+                150 + i * HeartSpacing);
+
+            Canvas.SetTop(waterHeart, 33);
+        }
+
         foreach (Door door in map.Doors)
         {
-            Image doorShape = CreateSprite(DoorVisualWidth, DoorVisualHeight);
+            Image doorShape = CreateSprite(
+                DoorVisualWidth,
+                DoorVisualHeight);
+
             _doorShapes.Add(doorShape);
             canvas.Children.Add(doorShape);
         }
 
         foreach (Crystal crystal in map.Crystals)
         {
-            Image crystalShape = CreateSprite(CrystalWidth, CrystalHeight);
+            Image crystalShape = CreateSprite(
+                CrystalWidth,
+                CrystalHeight);
+
             _crystalShapes.Add(crystalShape);
             canvas.Children.Add(crystalShape);
         }
@@ -137,21 +186,32 @@ public class PlayerRenderer
 
         Panel.SetZIndex(_fireShape, 10);
         Panel.SetZIndex(_waterShape, 10);
+
+        Panel.SetZIndex(_fireCounter, 20);
+        Panel.SetZIndex(_waterCounter, 20);
+        Panel.SetZIndex(_statusText, 20);
+        Panel.SetZIndex(_completionText, 20);
     }
 
-    private static ImageSource[] LoadFrames(string folder, string prefix, int count)
+    private static ImageSource[] LoadFrames(
+        string folder,
+        string prefix,
+        int count)
     {
         ImageSource[] frames = new ImageSource[count];
 
         for (int i = 0; i < count; i++)
         {
-            frames[i] = SpriteLoader.Load($"{folder}/{prefix}{i + 1}.png");
+            frames[i] = SpriteLoader.Load(
+                $"{folder}/{prefix}{i + 1}.png");
         }
 
         return frames;
     }
 
-    private static Image CreateSprite(double width, double height)
+    private static Image CreateSprite(
+        double width,
+        double height)
     {
         Image image = new Image
         {
@@ -176,7 +236,9 @@ public class PlayerRenderer
         int waterCount,
         IReadOnlyList<Door> doors,
         bool allCrystalsCollected,
-        bool gameCompleted)
+        bool gameCompleted,
+        int fireLives,
+        int waterLives)
     {
         _animationTime += 0.016;
 
@@ -199,6 +261,9 @@ public class PlayerRenderer
         UpdateCrystals(crystals);
         UpdateDoors(doors, allCrystalsCollected);
 
+        UpdateHearts(_fireHearts, fireLives);
+        UpdateHearts(_waterHearts, waterLives);
+
         _fireCounter.Text = $"Fire crystals: {fireCount}";
         _waterCounter.Text = $"Water crystals: {waterCount}";
 
@@ -209,6 +274,18 @@ public class PlayerRenderer
         _completionText.Visibility = gameCompleted
             ? Visibility.Visible
             : Visibility.Collapsed;
+    }
+
+    private static void UpdateHearts(
+        List<Image> hearts,
+        int lives)
+    {
+        for (int i = 0; i < hearts.Count; i++)
+        {
+            hearts[i].Visibility = i < lives
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
     }
 
     private void UpdatePlayer(
@@ -223,7 +300,9 @@ public class PlayerRenderer
 
         if (!player.IsOnGround)
         {
-            frames = player.VelocityY < 0 ? jumpUp : jumpDown;
+            frames = player.VelocityY < 0
+                ? jumpUp
+                : jumpDown;
         }
         else if (Math.Abs(player.VelocityX) > 1)
         {
@@ -234,10 +313,13 @@ public class PlayerRenderer
             frames = idle;
         }
 
-        int frameIndex = (int)(_animationTime * 10) % frames.Length;
+        int frameIndex =
+            (int)(_animationTime * 10) % frames.Length;
+
         image.Source = frames[frameIndex];
 
         image.RenderTransformOrigin = new Point(0.5, 0.5);
+
         image.RenderTransform = new ScaleTransform(
             player.VelocityX < -1 ? -1 : 1,
             1);
@@ -251,7 +333,8 @@ public class PlayerRenderer
             player.Y - (SpriteHeight - 28) + 80);
     }
 
-    private void UpdateCrystals(IReadOnlyList<Crystal> crystals)
+    private void UpdateCrystals(
+        IReadOnlyList<Crystal> crystals)
     {
         for (int i = 0; i < crystals.Count; i++)
         {

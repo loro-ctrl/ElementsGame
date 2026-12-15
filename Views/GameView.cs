@@ -25,6 +25,7 @@ public partial class GameView : Window
 
     private bool _renderingStarted;
     private bool _victoryShown;
+    private bool _gameOverShown;
 
     public GameView() : this(1)
     {
@@ -85,6 +86,11 @@ public partial class GameView : Window
         {
             ShowVictoryScreen();
         }
+
+        if (_gameEngine.GameOver && !_gameOverShown)
+        {
+            ShowGameOverScreen();
+        }
     }
 
     private void UpdateVisuals()
@@ -97,7 +103,9 @@ public partial class GameView : Window
             _gameEngine.WaterCrystalsCollected,
             _gameMap.Doors,
             _gameEngine.AllCrystalsCollected,
-            _gameEngine.GameCompleted);
+            _gameEngine.GameCompleted,
+            _gameEngine.FireLives,
+            _gameEngine.WaterLives);
     }
 
     private void ShowVictoryScreen()
@@ -107,6 +115,7 @@ public partial class GameView : Window
         _pressedKeys.Clear();
 
         VictoryOverlay.Visibility = Visibility.Visible;
+        GameOverOverlay.Visibility = Visibility.Collapsed;
 
         if (_level < 3)
         {
@@ -126,7 +135,37 @@ public partial class GameView : Window
         }
     }
 
+    private void ShowGameOverScreen()
+    {
+        _gameOverShown = true;
+
+        _pressedKeys.Clear();
+
+        GameOverOverlay.Visibility = Visibility.Visible;
+        VictoryOverlay.Visibility = Visibility.Collapsed;
+
+        GameOverTitle.Text = "GAME OVER!";
+
+        if (_gameEngine.FireLives <= 0)
+        {
+            GameOverDescription.Text =
+                "Огонь потерял все свои жизни!\nПопробуйте ещё раз.";
+        }
+        else
+        {
+            GameOverDescription.Text =
+                "Вода потеряла все свои жизни!\nПопробуйте ещё раз.";
+        }
+    }
+
     private void RestartButton_Click(object sender, RoutedEventArgs e)
+    {
+        OpenLevel(_level);
+    }
+
+    private void GameOverRestartButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
         OpenLevel(_level);
     }
@@ -155,6 +194,9 @@ public partial class GameView : Window
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
+        if (_victoryShown || _gameOverShown)
+            return;
+
         _pressedKeys.Add(e.Key);
     }
 
