@@ -243,18 +243,31 @@ public class GameEngine
         player.IsOnGround = true;
     }
 
+    // Сбор кристаллов с увеличенной зоной подбора
     private void CollectCrystals(Player player, CrystalType type)
     {
+        const float pickupWidth = 48f;
+        const float pickupHeight = 100f;
+
+        float pickupLeft =
+            player.X + player.Width / 2f - pickupWidth / 2f;
+
+        float pickupTop =
+            player.Y + player.Height / 2f - pickupHeight / 2f;
+
+        float pickupRight = pickupLeft + pickupWidth;
+        float pickupBottom = pickupTop + pickupHeight;
+
         foreach (Crystal crystal in _map.Crystals)
         {
             if (crystal.IsCollected || crystal.Type != type)
                 continue;
 
             bool intersects =
-                player.X < crystal.X + Crystal.Size &&
-                player.X + player.Width > crystal.X &&
-                player.Y < crystal.Y + Crystal.Size &&
-                player.Y + player.Height > crystal.Y;
+                pickupLeft < crystal.X + Crystal.Size &&
+                pickupRight > crystal.X &&
+                pickupTop < crystal.Y + Crystal.Size &&
+                pickupBottom > crystal.Y;
 
             if (!intersects)
                 continue;

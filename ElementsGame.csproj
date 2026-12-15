@@ -21,4 +21,9 @@
     <PackageReference Include="ReactiveUI.Wpf" Version="20.1.63" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Resources\Sprites\characters\fire\" />
+    <Folder Include="Resources\Sprites\characters\water\" />
+  </ItemGroup>
+
 </Project>

@@ -1,4 +1,5 @@
 ﻿
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,8 +11,21 @@ namespace ElementsGame.Services;
 
 public class PlayerRenderer
 {
-    private readonly Rectangle _fireShape;
-    private readonly Rectangle _waterShape;
+    private readonly Image _fireShape;
+    private readonly Image _waterShape;
+
+    private readonly ImageSource[] _fireIdle;
+    private readonly ImageSource[] _fireRun;
+    private readonly ImageSource[] _fireJumpUp;
+    private readonly ImageSource[] _fireJumpDown;
+
+    private readonly ImageSource[] _waterIdle;
+    private readonly ImageSource[] _waterWalk;
+    private readonly ImageSource[] _waterJumpUp;
+    private readonly ImageSource[] _waterJumpDown;
+
+    private bool _fireFacingLeft;
+    private bool _waterFacingLeft;
 
     private readonly List<Polygon> _crystalShapes = new();
     private readonly List<Rectangle> _doorShapes = new();
@@ -21,8 +35,44 @@ public class PlayerRenderer
     private readonly TextBlock _statusText;
     private readonly TextBlock _completionText;
 
+    private const double SpriteWidth = 300;
+    private const double SpriteHeight = 300;
+
     public PlayerRenderer(Canvas canvas, GameMap map)
     {
+        // Загружаем анимации Огня
+        _fireIdle = LoadFrames(
+            "characters/fire/01_idle", "idle", 8);
+
+        _fireRun = LoadFrames(
+            "characters/fire/02_run", "run", 8);
+
+        _fireJumpUp = LoadFrames(
+            "characters/fire/03_jump_up", "jump_up", 3);
+
+        _fireJumpDown = LoadFrames(
+            "characters/fire/03_jump_down", "jump_down", 3);
+
+        // Загружаем анимации Воды
+        _waterIdle = LoadFrames(
+            "characters/water/01_idle", "idle", 8);
+
+        _waterWalk = LoadFrames(
+            "characters/water/02_walk", "walk", 10);
+
+        _waterJumpUp = LoadFrames(
+            "characters/water/04_j_up", "j_up", 3);
+
+        _waterJumpDown = LoadFrames(
+            "characters/water/05_j_down", "j_down", 3);
+
+        // Создаём изображения персонажей
+        _fireShape = CreateSprite();
+        _waterShape = CreateSprite();
+
+        canvas.Children.Add(_fireShape);
+        canvas.Children.Add(_waterShape);
+
         // Создаём двери
         foreach (Door door in map.Doors)
         {
@@ -41,7 +91,6 @@ public class PlayerRenderer
             };
 
             _doorShapes.Add(doorShape);
-
             canvas.Children.Add(doorShape);
 
             Canvas.SetLeft(doorShape, door.X);
@@ -128,28 +177,97 @@ public class PlayerRenderer
 
         Canvas.SetLeft(_completionText, 250);
         Canvas.SetTop(_completionText, 200);
-
-        // Персонажи поверх остальных объектов
-        _fireShape = CreateShape(
-            Color.FromRgb(255, 95, 55));
-
-        _waterShape = CreateShape(
-            Color.FromRgb(65, 165, 255));
-
-        canvas.Children.Add(_fireShape);
-        canvas.Children.Add(_waterShape);
     }
 
-    private Rectangle CreateShape(Color color)
+    private static ImageSource[] LoadFrames(
+        string folder,
+        string prefix,
+        int count)
     {
-        return new Rectangle
+        ImageSource[] frames = new ImageSource[count];
+
+        for (int i = 0; i < count; i++)
         {
-            Width = 24,
-            Height = 28,
-            Fill = new SolidColorBrush(color),
-            Stroke = Brushes.White,
-            StrokeThickness = 1
+            string path = $"{folder}/{prefix}_{i + 1}.png";
+            frames[i] = SpriteLoader.Load(path);
+        }
+
+        return frames;
+    }
+
+    private static Image CreateSprite()
+    {
+        Image image = new Image
+        {
+            Width = SpriteWidth,
+            Height = SpriteHeight,
+            Stretch = Stretch.Uniform,
+            RenderTransformOrigin = new Point(0.5, 0.5),
+            RenderTransform = new ScaleTransform(1, 1)
         };
+
+        RenderOptions.SetBitmapScalingMode(
+            image,
+            BitmapScalingMode.NearestNeighbor);
+
+        return image;
+    }
+
+    private static ImageSource GetFrame(
+        ImageSource[] frames,
+        int frameDuration)
+    {
+        long frameNumber = Environment.TickCount64 / frameDuration;
+
+        int index = (int)(frameNumber % frames.Length);
+
+        return frames[index];
+    }
+
+    private void UpdateSprite(
+        Image image,
+        Player player,
+        ImageSource[] idle,
+        ImageSource[] movement,
+        ImageSource[] jumpUp,
+        ImageSource[] jumpDown,
+        ref bool facingLeft)
+    {
+        // Запоминаем направление движения
+        if (player.VelocityX < -1)
+            facingLeft = true;
+        else if (player.VelocityX > 1)
+            facingLeft = false;
+
+        // Выбираем нужную анимацию
+        ImageSource currentFrame;
+
+        if (!player.IsOnGround)
+        {
+            if (player.VelocityY < 0)
+                currentFrame = GetFrame(jumpUp, 150);
+            else
+                currentFrame = GetFrame(jumpDown, 150);
+        }
+        else if (Math.Abs(player.VelocityX) > 1)
+        {
+            currentFrame = GetFrame(movement, 100);
+        }
+        else
+        {
+            currentFrame = GetFrame(idle, 200);
+        }
+
+        image.Source = currentFrame;
+
+        // Отражаем персонажа при движении влево
+        image.RenderTransform = new ScaleTransform(
+            facingLeft ? -1 : 1,
+            1);
+
+        // Размещаем изображение над физическим хитбоксом
+        Canvas.SetLeft(image, player.X - (SpriteWidth - 24) / 2);
+        Canvas.SetTop(image, player.Y - (SpriteHeight - 28) + 80);
     }
 
     public void Update(
@@ -162,12 +280,25 @@ public class PlayerRenderer
         bool allCrystalsCollected,
         bool gameCompleted)
     {
-        // Персонажи
-        Canvas.SetLeft(_fireShape, firePlayer.X);
-        Canvas.SetTop(_fireShape, firePlayer.Y);
+        // Анимация персонажа Огня
+        UpdateSprite(
+            _fireShape,
+            firePlayer,
+            _fireIdle,
+            _fireRun,
+            _fireJumpUp,
+            _fireJumpDown,
+            ref _fireFacingLeft);
 
-        Canvas.SetLeft(_waterShape, waterPlayer.X);
-        Canvas.SetTop(_waterShape, waterPlayer.Y);
+        // Анимация персонажа Воды
+        UpdateSprite(
+            _waterShape,
+            waterPlayer,
+            _waterIdle,
+            _waterWalk,
+            _waterJumpUp,
+            _waterJumpDown,
+            ref _waterFacingLeft);
 
         // Кристаллы
         for (int i = 0; i < crystals.Count; i++)
