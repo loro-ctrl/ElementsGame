@@ -12,6 +12,9 @@ public class GameMap
 
     public TileType[,] Tiles { get; }
 
+    // Все кристаллы текущего уровня
+    public List<Crystal> Crystals { get; } = new();
+
     public GameMap()
     {
         Width = 25;
@@ -20,6 +23,7 @@ public class GameMap
         Tiles = new TileType[Height, Width];
 
         GenerateLevel();
+        GenerateCrystals();
     }
 
     private void GenerateLevel()
@@ -57,5 +61,30 @@ public class GameMap
         {
             Tiles[Height - 2, x] = TileType.Water;
         }
+    }
+
+    private void GenerateCrystals()
+    {
+        // Красные кристаллы для Огня
+        Crystals.Add(new Crystal(
+            5 * TileSize + 8,
+            13 * TileSize - 20,
+            CrystalType.Fire));
+
+        Crystals.Add(new Crystal(
+            10 * TileSize + 8,
+            13 * TileSize - 20,
+            CrystalType.Fire));
+
+        // Голубые кристаллы для Воды
+        Crystals.Add(new Crystal(
+            16 * TileSize + 8,
+            13 * TileSize - 20,
+            CrystalType.Water));
+
+        Crystals.Add(new Crystal(
+            20 * TileSize + 8,
+            13 * TileSize - 20,
+            CrystalType.Water));
     }
 }

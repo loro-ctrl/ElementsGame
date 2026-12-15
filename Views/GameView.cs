@@ -35,11 +35,11 @@ public partial class GameView : Window
         _mapRenderer.Draw(_gameMap);
 
         _gameEngine = new GameEngine(_gameMap);
-        _playerRenderer = new PlayerRenderer(GameCanvas);
 
-        _playerRenderer.Update(
-            _gameEngine.FirePlayer,
-            _gameEngine.WaterPlayer);
+        // Передаём карту, чтобы отрисовщик знал о кристаллах
+        _playerRenderer = new PlayerRenderer(GameCanvas, _gameMap);
+
+        UpdateVisuals();
 
         PreviewKeyDown += OnKeyDown;
         PreviewKeyUp += OnKeyUp;
@@ -67,9 +67,17 @@ public partial class GameView : Window
 
         _gameEngine.Update(_pressedKeys, deltaTime);
 
+        UpdateVisuals();
+    }
+
+    private void UpdateVisuals()
+    {
         _playerRenderer.Update(
             _gameEngine.FirePlayer,
-            _gameEngine.WaterPlayer);
+            _gameEngine.WaterPlayer,
+            _gameMap.Crystals,
+            _gameEngine.FireCrystalsCollected,
+            _gameEngine.WaterCrystalsCollected);
     }
 
     private void OnKeyDown(object sender, KeyEventArgs e)

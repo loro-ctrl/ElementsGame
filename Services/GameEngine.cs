@@ -14,14 +14,15 @@ public class GameEngine
     public Player FirePlayer { get; }
     public Player WaterPlayer { get; }
 
-    // Начальные позиции персонажей
+    public int FireCrystalsCollected { get; private set; }
+    public int WaterCrystalsCollected { get; private set; }
+
     private const float FireStartX = 64f;
     private const float FireStartY = 420f;
 
     private const float WaterStartX = 704f;
     private const float WaterStartY = 420f;
 
-    // Физика персонажей
     private const float MoveSpeed = 190f;
     private const float Gravity = 1400f;
     private const float JumpForce = -430f;
@@ -52,6 +53,9 @@ public class GameEngine
 
         UpdatePlayer(FirePlayer, pressedKeys, fireJumpPressed, deltaTime);
         UpdatePlayer(WaterPlayer, pressedKeys, waterJumpPressed, deltaTime);
+
+        CollectCrystals(FirePlayer, CrystalType.Fire);
+        CollectCrystals(WaterPlayer, CrystalType.Water);
 
         _previousKeys.Clear();
 
@@ -121,14 +125,13 @@ public class GameEngine
             player.VelocityY = 0;
         }
 
-        // Проверяем контакт с опасной стихией
+        // Проверяем опасные поверхности
         if (IsTouchingHazard(player))
         {
             RespawnPlayer(player);
         }
     }
 
-    // Проверка столкновения с твёрдыми платформами
     private bool IsColliding(Player player)
     {
         int startX = Math.Max(
@@ -153,19 +156,17 @@ public class GameEngine
             {
                 TileType tile = _map.Tiles[y, x];
 
-                bool isSolid =
-                    tile == TileType.Ground ||
-                    tile == TileType.Stone;
-
-                if (isSolid)
+                if (tile == TileType.Ground ||
+                    tile == TileType.Stone)
+                {
                     return true;
+                }
             }
         }
 
         return false;
     }
 
-    // Проверка контакта с лавой и водой
     private bool IsTouchingHazard(Player player)
     {
         int startX = Math.Max(
@@ -203,7 +204,6 @@ public class GameEngine
         return false;
     }
 
-    // Возвращение персонажа на старт
     private void RespawnPlayer(Player player)
     {
         if (ReferenceEquals(player, FirePlayer))
@@ -220,5 +220,31 @@ public class GameEngine
         player.VelocityX = 0;
         player.VelocityY = 0;
         player.IsOnGround = true;
+    }
+
+    // Сбор кристаллов подходящим персонажем
+    private void CollectCrystals(Player player, CrystalType type)
+    {
+        foreach (Crystal crystal in _map.Crystals)
+        {
+            if (crystal.IsCollected || crystal.Type != type)
+                continue;
+
+            bool intersects =
+                player.X < crystal.X + Crystal.Size &&
+                player.X + player.Width > crystal.X &&
+                player.Y < crystal.Y + Crystal.Size &&
+                player.Y + player.Height > crystal.Y;
+
+            if (!intersects)
+                continue;
+
+            crystal.IsCollected = true;
+
+            if (type == CrystalType.Fire)
+                FireCrystalsCollected++;
+            else
+                WaterCrystalsCollected++;
+        }
     }
 }
