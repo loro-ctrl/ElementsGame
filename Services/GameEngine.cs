@@ -256,17 +256,24 @@ public class GameEngine
                 (player.Y + player.Height - 0.01f) /
                 GameMap.TileSize));
 
+        bool isFirePlayer = ReferenceEquals(player, FirePlayer);
+
         for (int y = startY; y <= endY; y++)
         {
             for (int x = startX; x <= endX; x++)
             {
                 TileType tile = _map.Tiles[y, x];
 
-                if (tile == TileType.Ground ||
-                    tile == TileType.Stone)
-                {
+                // Обычные твёрдые блоки
+                if (tile == TileType.Ground || tile == TileType.Stone)
                     return true;
-                }
+
+                // Своя жидкость — можно стоять (огонь на лаве, вода на воде)
+                if (isFirePlayer && tile == TileType.Lava)
+                    return true;
+
+                if (!isFirePlayer && tile == TileType.Water)
+                    return true;
             }
         }
 
