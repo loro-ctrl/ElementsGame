@@ -46,7 +46,7 @@ public class MapRenderer
         switch (map.Level)
         {
             case 1:
-                // Тёплый храмовый тон, ближе к оригинальному Fireboy & Watergirl
+                // Тёплый храмовый тон
                 topColor = Color.FromArgb(80, 55, 75, 45);
                 bottomColor = Color.FromArgb(90, 35, 50, 30);
                 break;
@@ -79,178 +79,27 @@ public class MapRenderer
 
     private void DrawWallDecorations(GameMap map)
     {
-        // Для уровня 1 рисуем более «храмовые» декорации с использованием спрайтов руин
-        if (map.Level == 1)
+        // Минимальные декорации — без визуального мусора.
+        // Только лёгкие вертикальные акценты по краям.
+        Color accent = map.Level switch
         {
-            DrawTempleDecorations(map);
-            return;
-        }
+            1 => Color.FromArgb(40, 90, 120, 70),
+            2 => Color.FromArgb(45, 140, 70, 30),
+            _ => Color.FromArgb(45, 40, 90, 120)
+        };
 
-        Color columnColor;
-        Color detailColor;
-
-        switch (map.Level)
-        {
-            case 2:
-                columnColor = Color.FromArgb(75, 115, 55, 35);
-                detailColor = Color.FromArgb(125, 245, 125, 55);
-                break;
-
-            default:
-                columnColor = Color.FromArgb(75, 25, 75, 105);
-                detailColor = Color.FromArgb(125, 80, 190, 225);
-                break;
-        }
-
-        int[] columnPositions = { 48, 240, 528, 736 };
-
-        foreach (int x in columnPositions)
+        // Две тонкие колонны по краям экрана
+        foreach (int x in new[] { 40, 740 })
         {
             Rectangle column = new Rectangle
             {
-                Width = 18,
-                Height = 250,
-                Fill = new SolidColorBrush(columnColor)
+                Width = 10,
+                Height = 280,
+                Fill = new SolidColorBrush(accent)
             };
-
             Canvas.SetLeft(column, x);
-            Canvas.SetTop(column, 90);
+            Canvas.SetTop(column, 60);
             _canvas.Children.Add(column);
-
-            Rectangle highlight = new Rectangle
-            {
-                Width = 3,
-                Height = 230,
-                Fill = new SolidColorBrush(detailColor)
-            };
-
-            Canvas.SetLeft(highlight, x + 3);
-            Canvas.SetTop(highlight, 100);
-            _canvas.Children.Add(highlight);
-
-            Rectangle capital = new Rectangle
-            {
-                Width = 30,
-                Height = 8,
-                Fill = new SolidColorBrush(columnColor)
-            };
-
-            Canvas.SetLeft(capital, x - 6);
-            Canvas.SetTop(capital, 88);
-            _canvas.Children.Add(capital);
-        }
-
-        int[] runePositions = { 135, 350, 620 };
-
-        foreach (int x in runePositions)
-        {
-            Ellipse outerRune = new Ellipse
-            {
-                Width = 24,
-                Height = 24,
-                Stroke = new SolidColorBrush(detailColor),
-                StrokeThickness = 2,
-                Fill = Brushes.Transparent
-            };
-
-            Canvas.SetLeft(outerRune, x);
-            Canvas.SetTop(outerRune, 145);
-            _canvas.Children.Add(outerRune);
-
-            Rectangle runeLine = new Rectangle
-            {
-                Width = 3,
-                Height = 14,
-                Fill = new SolidColorBrush(detailColor)
-            };
-
-            Canvas.SetLeft(runeLine, x + 10);
-            Canvas.SetTop(runeLine, 150);
-            _canvas.Children.Add(runeLine);
-        }
-
-        for (int x = 80; x < 760; x += 160)
-        {
-            Line line = new Line
-            {
-                X1 = x,
-                Y1 = 55,
-                X2 = x + 65,
-                Y2 = 55,
-                Stroke = new SolidColorBrush(detailColor),
-                StrokeThickness = 2,
-                Opacity = 0.45
-            };
-
-            _canvas.Children.Add(line);
-        }
-    }
-
-    /// <summary>
-    /// Декорации уровня 1 — Затерянный храм.
-    /// Используем спрайты колонн, мха и факелов, чтобы ближе к атмосфере оригинала.
-    /// </summary>
-    private void DrawTempleDecorations(GameMap map)
-    {
-        // Колонны (pillar_*) — ставим несколько высоких
-        int[] pillarXs = { 64, 224, 416, 608, 800 };
-
-        foreach (int px in pillarXs)
-        {
-            // Основание
-            AddSprite("ruins/pillar_base.png", px, 380, 32, 32);
-            // Середина (несколько сегментов)
-            for (int i = 0; i < 6; i++)
-                AddSprite("ruins/pillar_mid.png", px, 380 - 32 * (i + 1), 32, 32);
-            // Верхушка
-            AddSprite("ruins/pillar_top.png", px, 380 - 32 * 7, 32, 32);
-        }
-
-        // Висящий мох (как лианы в оригинале)
-        int[] mossXs = { 120, 300, 480, 680, 900 };
-        foreach (int mx in mossXs)
-        {
-            AddSprite("ruins/moss_hanging.png", mx, 70, 48, 48);
-            AddSprite("ruins/moss_hanging.png", mx + 20, 110, 40, 40);
-        }
-
-        // Факелы на стенах
-        int[] torchXs = { 160, 360, 560, 760 };
-        foreach (int tx in torchXs)
-        {
-            AddSprite("ruins/wall_torch.png", tx, 160, 28, 28);
-        }
-
-        // Несколько табличек и урн для атмосферы
-        AddSprite("ruins/ancient_tablet.png", 280, 200, 40, 40);
-        AddSprite("ruins/urn.png", 500, 220, 32, 32);
-        AddSprite("ruins/statue_head.png", 700, 180, 36, 36);
-        AddSprite("ruins/rubble.png", 180, 300, 40, 24);
-        AddSprite("ruins/rubble.png", 620, 310, 36, 20);
-    }
-
-    private void AddSprite(string path, double x, double y, double w, double h)
-    {
-        try
-        {
-            Image img = new Image
-            {
-                Width = w,
-                Height = h,
-                Source = SpriteLoader.Load(path),
-                Stretch = Stretch.Fill,
-                SnapsToDevicePixels = true,
-                Opacity = 0.85
-            };
-
-            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
-            Canvas.SetLeft(img, x);
-            Canvas.SetTop(img, y);
-            _canvas.Children.Add(img);
-        }
-        catch
-        {
-            // Если спрайт не найден — просто пропускаем, чтобы игра не падала
         }
     }
 

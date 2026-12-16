@@ -187,20 +187,20 @@ public partial class GameView : Window
     }
 
     private void UpdateVisuals()
-    {
-        _playerRenderer.Update(
-            _gameEngine.FirePlayer,
-            _gameEngine.WaterPlayer,
-            _gameMap.Crystals,
-            _gameEngine.FireCrystalsCollected,
-            _gameEngine.WaterCrystalsCollected,
-            _gameMap.Doors,
-            _gameEngine.AllCrystalsCollected,
-            _gameEngine.GameCompleted,
-            _gameEngine.FireLives,
-            _gameEngine.WaterLives,
-            _gameMap.MovingPlatforms);
-    }
+{
+    _playerRenderer.Update(
+        _gameEngine.FirePlayer,
+        _gameEngine.WaterPlayer,
+        _gameMap.Crystals,
+        _gameEngine.FireCrystalsCollected,
+        _gameEngine.WaterCrystalsCollected,
+        _gameMap.Doors,
+        _gameEngine.AllCrystalsCollected,
+        _gameEngine.GameCompleted,
+        _gameEngine.FireLives,
+        _gameEngine.WaterLives,
+        _gameMap.MovingPlatforms);
+}
 
     private void ShowVictoryScreen()
     {
