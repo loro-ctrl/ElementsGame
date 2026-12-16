@@ -1,4 +1,3 @@
-
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -47,18 +46,21 @@ public class MapRenderer
         switch (map.Level)
         {
             case 1:
-                topColor = Color.FromArgb(55, 30, 75, 55);
-                bottomColor = Color.FromArgb(65, 20, 55, 35);
+                // Тёплый храмовый тон, ближе к оригинальному Fireboy & Watergirl
+                topColor = Color.FromArgb(80, 55, 75, 45);
+                bottomColor = Color.FromArgb(90, 35, 50, 30);
                 break;
 
             case 2:
-                topColor = Color.FromArgb(75, 120, 45, 20);
-                bottomColor = Color.FromArgb(65, 65, 20, 15);
+                // Вулканический красно-оранжевый
+                topColor = Color.FromArgb(85, 130, 55, 25);
+                bottomColor = Color.FromArgb(80, 70, 25, 15);
                 break;
 
             default:
-                topColor = Color.FromArgb(75, 15, 75, 105);
-                bottomColor = Color.FromArgb(75, 5, 30, 65);
+                // Глубокий подводный сине-зелёный
+                topColor = Color.FromArgb(80, 20, 70, 95);
+                bottomColor = Color.FromArgb(85, 10, 35, 60);
                 break;
         }
 
@@ -77,16 +79,18 @@ public class MapRenderer
 
     private void DrawWallDecorations(GameMap map)
     {
+        // Для уровня 1 рисуем более «храмовые» декорации с использованием спрайтов руин
+        if (map.Level == 1)
+        {
+            DrawTempleDecorations(map);
+            return;
+        }
+
         Color columnColor;
         Color detailColor;
 
         switch (map.Level)
         {
-            case 1:
-                columnColor = Color.FromArgb(65, 55, 95, 65);
-                detailColor = Color.FromArgb(110, 125, 175, 105);
-                break;
-
             case 2:
                 columnColor = Color.FromArgb(75, 115, 55, 35);
                 detailColor = Color.FromArgb(125, 245, 125, 55);
@@ -182,19 +186,91 @@ public class MapRenderer
         }
     }
 
+    /// <summary>
+    /// Декорации уровня 1 — Затерянный храм.
+    /// Используем спрайты колонн, мха и факелов, чтобы ближе к атмосфере оригинала.
+    /// </summary>
+    private void DrawTempleDecorations(GameMap map)
+    {
+        // Колонны (pillar_*) — ставим несколько высоких
+        int[] pillarXs = { 64, 224, 416, 608, 800 };
+
+        foreach (int px in pillarXs)
+        {
+            // Основание
+            AddSprite("ruins/pillar_base.png", px, 380, 32, 32);
+            // Середина (несколько сегментов)
+            for (int i = 0; i < 6; i++)
+                AddSprite("ruins/pillar_mid.png", px, 380 - 32 * (i + 1), 32, 32);
+            // Верхушка
+            AddSprite("ruins/pillar_top.png", px, 380 - 32 * 7, 32, 32);
+        }
+
+        // Висящий мох (как лианы в оригинале)
+        int[] mossXs = { 120, 300, 480, 680, 900 };
+        foreach (int mx in mossXs)
+        {
+            AddSprite("ruins/moss_hanging.png", mx, 70, 48, 48);
+            AddSprite("ruins/moss_hanging.png", mx + 20, 110, 40, 40);
+        }
+
+        // Факелы на стенах
+        int[] torchXs = { 160, 360, 560, 760 };
+        foreach (int tx in torchXs)
+        {
+            AddSprite("ruins/wall_torch.png", tx, 160, 28, 28);
+        }
+
+        // Несколько табличек и урн для атмосферы
+        AddSprite("ruins/ancient_tablet.png", 280, 200, 40, 40);
+        AddSprite("ruins/urn.png", 500, 220, 32, 32);
+        AddSprite("ruins/statue_head.png", 700, 180, 36, 36);
+        AddSprite("ruins/rubble.png", 180, 300, 40, 24);
+        AddSprite("ruins/rubble.png", 620, 310, 36, 20);
+    }
+
+    private void AddSprite(string path, double x, double y, double w, double h)
+    {
+        try
+        {
+            Image img = new Image
+            {
+                Width = w,
+                Height = h,
+                Source = SpriteLoader.Load(path),
+                Stretch = Stretch.Fill,
+                SnapsToDevicePixels = true,
+                Opacity = 0.85
+            };
+
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+            Canvas.SetLeft(img, x);
+            Canvas.SetTop(img, y);
+            _canvas.Children.Add(img);
+        }
+        catch
+        {
+            // Если спрайт не найден — просто пропускаем, чтобы игра не падала
+        }
+    }
+
     private void DrawPlatformTile(GameMap map, int x, int y)
     {
         bool hasLeft = IsSolidTile(map, x - 1, y);
         bool hasRight = IsSolidTile(map, x + 1, y);
 
-        string spritePath;
+        string prefix = map.Level switch
+        {
+            1 => "platforms/ruins_plat_",
+            2 => "platforms/lava_plat_",
+            _ => "platforms/cave_plat_"
+        };
 
-        if (!hasLeft)
-            spritePath = "platforms/ruins_plat_left.png";
-        else if (!hasRight)
-            spritePath = "platforms/ruins_plat_right.png";
-        else
-            spritePath = "platforms/ruins_plat_mid.png";
+        string spritePath = !hasLeft
+            ? prefix + "left.png"
+            : !hasRight
+                ? prefix + "right.png"
+                : prefix + "mid.png";
 
         Image image = new Image
         {

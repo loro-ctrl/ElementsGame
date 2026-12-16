@@ -1,9 +1,9 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using ElementsGame.Models;
 
 namespace ElementsGame.Services;
@@ -37,11 +37,17 @@ public class PlayerRenderer
 
     private readonly List<Image> _crystalShapes = new();
     private readonly List<Image> _doorShapes = new();
+    private readonly List<Image> _platformShapes = new();
+    private readonly List<TextBlock> _doorIcons = new();
 
     private readonly TextBlock _fireCounter;
     private readonly TextBlock _waterCounter;
     private readonly TextBlock _statusText;
     private readonly TextBlock _completionText;
+
+    private readonly ImageSource _platformLeft;
+    private readonly ImageSource _platformMid;
+    private readonly ImageSource _platformRight;
 
     private const double SpriteWidth = 300;
     private const double SpriteHeight = 300;
@@ -81,6 +87,11 @@ public class PlayerRenderer
         _openDoorImage = SpriteLoader.Load("doors/door_open.png");
 
         _heartImage = SpriteLoader.Load("collectibles/heart.png");
+
+        // Спрайты движущихся платформ (металлические)
+        _platformLeft = SpriteLoader.Load("moving_platform/metal_left.png");
+        _platformMid = SpriteLoader.Load("moving_platform/metal_mid.png");
+        _platformRight = SpriteLoader.Load("moving_platform/metal_right.png");
 
         _fireShape = CreateSprite(SpriteWidth, SpriteHeight);
         _waterShape = CreateSprite(SpriteWidth, SpriteHeight);
@@ -164,6 +175,28 @@ public class PlayerRenderer
 
             _doorShapes.Add(doorShape);
             worldCanvas.Children.Add(doorShape);
+
+            // Иконка над дверью: ♂ для огня, ♀ для воды
+            TextBlock icon = new TextBlock
+            {
+                FontSize = 22,
+                FontWeight = FontWeights.Bold,
+                Text = door.Type == CrystalType.Fire ? "♂" : "♀",
+                Foreground = door.Type == CrystalType.Fire
+                    ? new SolidColorBrush(Color.FromRgb(255, 90, 60))
+                    : new SolidColorBrush(Color.FromRgb(80, 180, 255)),
+                Effect = new DropShadowEffect
+                {
+                    Color = Colors.Black,
+                    BlurRadius = 3,
+                    ShadowDepth = 1,
+                    Opacity = 0.7
+                }
+            };
+
+            _doorIcons.Add(icon);
+            worldCanvas.Children.Add(icon);
+            Panel.SetZIndex(icon, 15);
         }
 
         foreach (Crystal crystal in map.Crystals)
@@ -174,6 +207,28 @@ public class PlayerRenderer
 
             _crystalShapes.Add(crystalShape);
             worldCanvas.Children.Add(crystalShape);
+        }
+
+        // Движущиеся платформы (рисуем как набор тайлов left/mid/right)
+        foreach (MovingPlatform platform in map.MovingPlatforms)
+        {
+            int tileCount = Math.Max(1, (int)Math.Round(platform.Width / GameMap.TileSize));
+
+            for (int t = 0; t < tileCount; t++)
+            {
+                Image tile = CreateSprite(GameMap.TileSize, GameMap.TileSize);
+
+                if (t == 0)
+                    tile.Source = _platformLeft;
+                else if (t == tileCount - 1)
+                    tile.Source = _platformRight;
+                else
+                    tile.Source = _platformMid;
+
+                _platformShapes.Add(tile);
+                worldCanvas.Children.Add(tile);
+                Panel.SetZIndex(tile, 5);
+            }
         }
 
         worldCanvas.Children.Add(_fireShape);
@@ -233,7 +288,8 @@ public class PlayerRenderer
         bool allCrystalsCollected,
         bool gameCompleted,
         int fireLives,
-        int waterLives)
+        int waterLives,
+        IReadOnlyList<MovingPlatform> movingPlatforms)
     {
         _animationTime += 0.016;
 
@@ -255,6 +311,7 @@ public class PlayerRenderer
 
         UpdateCrystals(crystals);
         UpdateDoors(doors, allCrystalsCollected);
+        UpdateMovingPlatforms(movingPlatforms);
 
         UpdateHearts(_fireHearts, fireLives);
         UpdateHearts(_waterHearts, waterLives);
@@ -370,13 +427,40 @@ public class PlayerRenderer
             else
                 shape.Source = _lockedDoorImage;
 
-            Canvas.SetLeft(
-                shape,
-                door.X - (DoorVisualWidth - Door.Width) / 2);
+            double doorLeft = door.X - (DoorVisualWidth - Door.Width) / 2;
+            double doorTop = door.Y - (DoorVisualHeight - Door.Height) + 2;
 
-            Canvas.SetTop(
-                shape,
-                door.Y - (DoorVisualHeight - Door.Height) + 2);
+            Canvas.SetLeft(shape, doorLeft);
+            Canvas.SetTop(shape, doorTop);
+
+            // Иконка чуть выше двери
+            if (i < _doorIcons.Count)
+            {
+                TextBlock icon = _doorIcons[i];
+                Canvas.SetLeft(icon, doorLeft + DoorVisualWidth / 2 - 8);
+                Canvas.SetTop(icon, doorTop - 26);
+            }
+        }
+    }
+
+    private void UpdateMovingPlatforms(IReadOnlyList<MovingPlatform> platforms)
+    {
+        int shapeIndex = 0;
+
+        foreach (MovingPlatform platform in platforms)
+        {
+            int tileCount = Math.Max(1, (int)Math.Round(platform.Width / GameMap.TileSize));
+
+            for (int t = 0; t < tileCount; t++)
+            {
+                if (shapeIndex >= _platformShapes.Count)
+                    break;
+
+                Image tile = _platformShapes[shapeIndex];
+                Canvas.SetLeft(tile, platform.X + t * GameMap.TileSize);
+                Canvas.SetTop(tile, platform.Y);
+                shapeIndex++;
+            }
         }
     }
 }

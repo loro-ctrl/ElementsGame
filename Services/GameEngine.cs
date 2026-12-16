@@ -1,5 +1,4 @@
-﻿
-using ElementsGame.Models;
+﻿using ElementsGame.Models;
 using System;
 using System.Collections.Generic;
 using System.Windows.Input;
@@ -68,6 +67,9 @@ public class GameEngine
         if (GameCompleted || GameOver)
             return;
 
+        // Сначала двигаем платформы и переносим игроков, стоящих на них.
+        UpdateMovingPlatforms(deltaTime);
+
         bool fireJumpPressed =
             pressedKeys.Contains(FirePlayer.JumpKey) &&
             !_previousKeys.Contains(FirePlayer.JumpKey);
@@ -103,6 +105,47 @@ public class GameEngine
 
         foreach (Key key in pressedKeys)
             _previousKeys.Add(key);
+    }
+
+    private void UpdateMovingPlatforms(float deltaTime)
+    {
+        foreach (MovingPlatform platform in _map.MovingPlatforms)
+        {
+            float oldX = platform.X;
+            platform.Update(deltaTime);
+            float deltaX = platform.X - oldX;
+
+            // Если игрок стоит на платформе — сдвигаем его вместе с ней.
+            TryRidePlatform(FirePlayer, platform, deltaX);
+            TryRidePlatform(WaterPlayer, platform, deltaX);
+        }
+    }
+
+    private void TryRidePlatform(Player player, MovingPlatform platform, float deltaX)
+    {
+        if (!player.IsOnGround || deltaX == 0)
+            return;
+
+        // Проверяем, что ноги игрока примерно на верхней грани платформы.
+        float playerBottom = player.Y + player.Height;
+        float platformTop = platform.Y;
+
+        bool verticallyOn =
+            playerBottom >= platformTop - 4f &&
+            playerBottom <= platformTop + 8f;
+
+        bool horizontallyOn =
+            player.X + player.Width > platform.X + 2f &&
+            player.X < platform.X + platform.Width - 2f;
+
+        if (verticallyOn && horizontallyOn)
+        {
+            player.X += deltaX;
+            player.X = Math.Clamp(
+                player.X,
+                0,
+                _map.Width * GameMap.TileSize - player.Width);
+        }
     }
 
     private void UpdatePlayer(
@@ -224,6 +267,18 @@ public class GameEngine
                 {
                     return true;
                 }
+            }
+        }
+
+        // Коллизия с движущимися платформами
+        foreach (MovingPlatform platform in _map.MovingPlatforms)
+        {
+            if (player.X < platform.X + platform.Width &&
+                player.X + player.Width > platform.X &&
+                player.Y < platform.Y + platform.Height &&
+                player.Y + player.Height > platform.Y)
+            {
+                return true;
             }
         }
 

@@ -1,5 +1,4 @@
-﻿
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace ElementsGame.Models;
 
@@ -15,6 +14,7 @@ public class GameMap
 
     public List<Crystal> Crystals { get; } = new();
     public List<Door> Doors { get; } = new();
+    public List<MovingPlatform> MovingPlatforms { get; } = new();
 
     // Точки появления персонажей
     public float FireSpawnX { get; private set; }
@@ -35,6 +35,7 @@ public class GameMap
         GenerateLevel();
         GenerateCrystals();
         GenerateDoors();
+        GenerateMovingPlatforms();
         GenerateSpawnPoints();
     }
 
@@ -60,85 +61,118 @@ public class GameMap
         }
     }
 
-    // Уровень 1 — Затерянный храм
+    // Уровень 1 — Затерянный храм (ближе к оригинальному дизайну Fireboy & Watergirl)
     private void GenerateTemple()
     {
-        // Глубокие углубления с опасными жидкостями.
-        AddPit(7, 4, TileType.Lava);
-        AddPit(17, 4, TileType.Water);
-        AddPit(28, 4, TileType.Lava);
+        // Ямы: лава слева и справа, вода в центре — классическое разделение путей.
+        AddPit(5, 5, TileType.Lava);
+        AddPit(15, 6, TileType.Water);
+        AddPit(27, 5, TileType.Lava);
 
-        // Нижние платформы.
-        AddPlatform(3, 12, 4);
-        AddPlatform(11, 12, 4);
-        AddPlatform(21, 12, 4);
-        AddPlatform(32, 12, 4);
+        // Нижний ярус — стартовые островки и переходы у пола
+        AddPlatform(0, 13, 4);    // старт огня
+        AddPlatform(10, 13, 4);
+        AddPlatform(21, 13, 5);
+        AddPlatform(33, 13, 6);   // старт воды
 
-        // Верхние уступы.
-        AddPlatform(5, 10, 4);
-        AddPlatform(13, 9, 4);
-        AddPlatform(23, 10, 4);
-        AddPlatform(33, 9, 3);
+        // Средний ярус — основные платформы для перемещения
+        AddPlatform(2, 11, 3);
+        AddPlatform(7, 10, 3);
+        AddPlatform(12, 11, 3);
+        AddPlatform(18, 10, 4);
+        AddPlatform(24, 11, 3);
+        AddPlatform(29, 10, 3);
+        AddPlatform(34, 11, 4);
 
-        // Дополнительные переходы.
-        AddPlatform(9, 11, 2);
-        AddPlatform(19, 11, 2);
-        AddPlatform(29, 11, 2);
+        // Верхний ярус — кристаллы и более интересные прыжки
+        AddPlatform(4, 8, 3);
+        AddPlatform(10, 7, 4);
+        AddPlatform(17, 8, 3);
+        AddPlatform(23, 7, 4);
+        AddPlatform(30, 8, 3);
+        AddPlatform(35, 7, 3);
+
+        // Ступеньки-перемычки
+        AddPlatform(6, 12, 2);
+        AddPlatform(14, 12, 2);
+        AddPlatform(26, 12, 2);
+        AddPlatform(9, 9, 2);
+        AddPlatform(21, 9, 2);
+        AddPlatform(28, 9, 2);
     }
 
-    // Уровень 2 — Сердце вулкана
+    // Уровень 2 — Сердце вулкана (средняя сложность)
     private void GenerateVolcano()
     {
-        AddPit(5, 5, TileType.Lava);
-        AddPit(14, 5, TileType.Water);
-        AddPit(23, 5, TileType.Lava);
+        AddPit(4, 5, TileType.Lava);
+        AddPit(12, 6, TileType.Water);
+        AddPit(21, 5, TileType.Lava);
+        AddPit(30, 6, TileType.Water);
+        AddPit(36, 3, TileType.Lava);
+
+        // Нижние островки — уже и разрозненнее.
+        AddPlatform(1, 13, 3);
+        AddPlatform(9, 13, 3);
+        AddPlatform(17, 13, 3);
+        AddPlatform(26, 13, 3);
+        AddPlatform(34, 13, 4);
+
+        // Средний ярус.
+        AddPlatform(3, 11, 2);
+        AddPlatform(7, 10, 3);
+        AddPlatform(12, 11, 2);
+        AddPlatform(16, 9, 3);
+        AddPlatform(21, 11, 2);
+        AddPlatform(25, 10, 3);
+        AddPlatform(30, 11, 2);
+        AddPlatform(34, 9, 3);
+
+        // Верхний ярус — требует точных прыжков.
+        AddPlatform(5, 8, 2);
+        AddPlatform(10, 7, 3);
+        AddPlatform(18, 8, 2);
+        AddPlatform(23, 7, 3);
+        AddPlatform(31, 8, 2);
+    }
+
+    // Уровень 3 — Затонувшее святилище (высокая сложность)
+    private void GenerateSanctuary()
+    {
+        AddPit(3, 4, TileType.Water);
+        AddPit(10, 5, TileType.Lava);
+        AddPit(18, 4, TileType.Water);
+        AddPit(25, 5, TileType.Lava);
         AddPit(33, 4, TileType.Water);
 
         // Нижние островки.
-        AddPlatform(2, 12, 3);
-        AddPlatform(10, 12, 3);
-        AddPlatform(19, 12, 3);
-        AddPlatform(29, 12, 3);
-        AddPlatform(36, 12, 3);
+        AddPlatform(0, 13, 3);
+        AddPlatform(7, 13, 3);
+        AddPlatform(14, 13, 3);
+        AddPlatform(22, 13, 3);
+        AddPlatform(29, 13, 3);
+        AddPlatform(36, 13, 3);
 
-        // Ступени.
-        AddPlatform(4, 10, 3);
-        AddPlatform(8, 9, 3);
-        AddPlatform(12, 10, 3);
-        AddPlatform(17, 9, 3);
-        AddPlatform(21, 10, 3);
-        AddPlatform(26, 9, 3);
-        AddPlatform(31, 10, 3);
-        AddPlatform(35, 9, 3);
-    }
+        // Средний ярус — более разрозненный.
+        AddPlatform(2, 11, 2);
+        AddPlatform(6, 10, 2);
+        AddPlatform(11, 11, 2);
+        AddPlatform(15, 9, 3);
+        AddPlatform(20, 11, 2);
+        AddPlatform(24, 10, 2);
+        AddPlatform(28, 11, 2);
+        AddPlatform(32, 9, 3);
+        AddPlatform(37, 11, 2);
 
-    // Уровень 3 — Затонувшее святилище
-    private void GenerateSanctuary()
-    {
-        AddPit(6, 5, TileType.Water);
-        AddPit(15, 5, TileType.Lava);
-        AddPit(24, 5, TileType.Water);
-        AddPit(34, 5, TileType.Lava);
+        // Верхние уровни.
+        AddPlatform(4, 8, 2);
+        AddPlatform(9, 7, 3);
+        AddPlatform(16, 8, 2);
+        AddPlatform(21, 6, 3);   // самая высокая
+        AddPlatform(27, 8, 2);
+        AddPlatform(33, 7, 3);
 
-        // Нижние островки.
-        AddPlatform(2, 12, 4);
-        AddPlatform(11, 12, 3);
-        AddPlatform(20, 12, 3);
-        AddPlatform(29, 12, 3);
-        AddPlatform(37, 12, 2);
-
-        // Многоуровневые платформы.
-        AddPlatform(4, 10, 3);
-        AddPlatform(9, 9, 3);
-        AddPlatform(13, 10, 3);
-        AddPlatform(18, 8, 4);
-        AddPlatform(23, 10, 3);
-        AddPlatform(27, 9, 3);
-        AddPlatform(32, 10, 3);
-        AddPlatform(36, 9, 3);
-
-        // Верхняя центральная перемычка.
-        AddPlatform(18, 6, 4);
+        // Центральная верхняя перемычка для финальных кристаллов.
+        AddPlatform(18, 5, 4);
     }
 
     // Создаёт яму: убирает пол и размещает жидкость на дне.
@@ -172,24 +206,34 @@ public class GameMap
         switch (Level)
         {
             case 1:
-                AddCrystal(4, 11, CrystalType.Fire);
-                AddCrystal(13, 8, CrystalType.Fire);
-                AddCrystal(24, 9, CrystalType.Water);
-                AddCrystal(34, 8, CrystalType.Water);
+                // Огонь слева / вверху слева
+                AddCrystal(3, 10, CrystalType.Fire);
+                AddCrystal(11, 6, CrystalType.Fire);
+                AddCrystal(18, 7, CrystalType.Fire);
+                // Вода справа / вверху справа
+                AddCrystal(25, 6, CrystalType.Water);
+                AddCrystal(31, 7, CrystalType.Water);
+                AddCrystal(36, 10, CrystalType.Water);
                 break;
 
             case 2:
-                AddCrystal(3, 11, CrystalType.Fire);
-                AddCrystal(9, 8, CrystalType.Fire);
-                AddCrystal(27, 8, CrystalType.Water);
-                AddCrystal(36, 8, CrystalType.Water);
+                AddCrystal(2, 12, CrystalType.Fire);
+                AddCrystal(8, 9, CrystalType.Fire);
+                AddCrystal(17, 8, CrystalType.Fire);
+                AddCrystal(26, 9, CrystalType.Water);
+                AddCrystal(35, 8, CrystalType.Water);
+                AddCrystal(32, 10, CrystalType.Water);
                 break;
 
             case 3:
-                AddCrystal(3, 11, CrystalType.Fire);
-                AddCrystal(19, 7, CrystalType.Fire);
-                AddCrystal(27, 8, CrystalType.Water);
-                AddCrystal(37, 8, CrystalType.Water);
+                AddCrystal(1, 12, CrystalType.Fire);
+                AddCrystal(10, 6, CrystalType.Fire);
+                AddCrystal(22, 5, CrystalType.Fire);
+                AddCrystal(19, 4, CrystalType.Fire);
+                AddCrystal(28, 7, CrystalType.Water);
+                AddCrystal(34, 6, CrystalType.Water);
+                AddCrystal(37, 12, CrystalType.Water);
+                AddCrystal(15, 8, CrystalType.Water);
                 break;
         }
     }
@@ -213,6 +257,77 @@ public class GameMap
             Width * TileSize - Door.Width,
             400,
             CrystalType.Water));
+    }
+
+    private void GenerateMovingPlatforms()
+    {
+        switch (Level)
+        {
+            case 1:
+                // Горизонтальная платформа над центральной водой
+                MovingPlatforms.Add(new MovingPlatform(
+                    startX: 15 * TileSize,
+                    endX: 22 * TileSize,
+                    y: 9 * TileSize,
+                    width: 3 * TileSize,
+                    speed: 55f));
+
+                // Платформа слева для доступа к верхним кристаллам огня
+                MovingPlatforms.Add(new MovingPlatform(
+                    startX: 5 * TileSize,
+                    endX: 10 * TileSize,
+                    y: 6 * TileSize,
+                    width: 2.5f * TileSize,
+                    speed: 45f));
+
+                // Платформа справа для воды
+                MovingPlatforms.Add(new MovingPlatform(
+                    startX: 28 * TileSize,
+                    endX: 34 * TileSize,
+                    y: 6 * TileSize,
+                    width: 2.5f * TileSize,
+                    speed: 50f));
+                break;
+
+            case 2:
+                MovingPlatforms.Add(new MovingPlatform(
+                    startX: 8 * TileSize,
+                    endX: 15 * TileSize,
+                    y: 8 * TileSize,
+                    width: 3 * TileSize,
+                    speed: 70f));
+
+                MovingPlatforms.Add(new MovingPlatform(
+                    startX: 22 * TileSize,
+                    endX: 30 * TileSize,
+                    y: 7 * TileSize,
+                    width: 3 * TileSize,
+                    speed: 65f));
+                break;
+
+            case 3:
+                MovingPlatforms.Add(new MovingPlatform(
+                    startX: 6 * TileSize,
+                    endX: 13 * TileSize,
+                    y: 6 * TileSize,
+                    width: 2.5f * TileSize,
+                    speed: 80f));
+
+                MovingPlatforms.Add(new MovingPlatform(
+                    startX: 18 * TileSize,
+                    endX: 26 * TileSize,
+                    y: 4 * TileSize,
+                    width: 3 * TileSize,
+                    speed: 75f));
+
+                MovingPlatforms.Add(new MovingPlatform(
+                    startX: 29 * TileSize,
+                    endX: 36 * TileSize,
+                    y: 6 * TileSize,
+                    width: 2.5f * TileSize,
+                    speed: 70f));
+                break;
+        }
     }
 
     private void GenerateSpawnPoints()

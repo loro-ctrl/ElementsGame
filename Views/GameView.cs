@@ -198,7 +198,8 @@ public partial class GameView : Window
             _gameEngine.AllCrystalsCollected,
             _gameEngine.GameCompleted,
             _gameEngine.FireLives,
-            _gameEngine.WaterLives);
+            _gameEngine.WaterLives,
+            _gameMap.MovingPlatforms);
     }
 
     private void ShowVictoryScreen()
