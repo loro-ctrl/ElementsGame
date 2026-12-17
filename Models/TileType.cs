@@ -7,5 +7,6 @@ public enum TileType
     Ground,
     Stone,
     Lava,
-    Water
+    Water,
+    PitFloor
 }

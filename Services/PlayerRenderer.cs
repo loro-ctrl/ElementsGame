@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
@@ -51,47 +52,69 @@ public class PlayerRenderer
 
     private const double SpriteWidth = 300;
     private const double SpriteHeight = 300;
-
     private const double CrystalWidth = 32;
     private const double CrystalHeight = 32;
-
     private const double DoorVisualWidth = 48;
     private const double DoorVisualHeight = 64;
-
     private const int MaxLives = 3;
     private const double HeartSize = 20;
     private const double HeartSpacing = 23;
 
     private double _animationTime;
 
-    public PlayerRenderer(
-        Canvas worldCanvas,
-        Canvas hudCanvas,
-        GameMap map)
+    public PlayerRenderer(Canvas worldCanvas, Canvas hudCanvas, GameMap map)
     {
-        _fireIdle = LoadFrames("characters/fire/01_idle", "idle_", 8);
-        _fireRun = LoadFrames("characters/fire/02_run", "run_", 8);
-        _fireJumpUp = LoadFrames("characters/fire/03_jump_up", "jump_up_", 3);
-        _fireJumpDown = LoadFrames("characters/fire/03_jump_down", "jump_down_", 3);
+        _fireIdle = LoadFrames(
+            "characters/fire/01_idle", "idle_", 8);
 
-        _waterIdle = LoadFrames("characters/water/01_idle", "idle_", 8);
-        _waterRun = LoadFrames("characters/water/02_walk", "walk_", 10);
-        _waterJumpUp = LoadFrames("characters/water/04_j_up", "j_up_", 3);
-        _waterJumpDown = LoadFrames("characters/water/05_j_down", "j_down_", 3);
+        _fireRun = LoadFrames(
+            "characters/fire/02_run", "run_", 8);
 
-        _fireCrystalImage = SpriteLoader.Load("collectibles/gem_red.png");
-        _waterCrystalImage = SpriteLoader.Load("collectibles/gem_green.png");
+        _fireJumpUp = LoadFrames(
+            "characters/fire/03_jump_up", "jump_up_", 3);
 
-        _lockedDoorImage = SpriteLoader.Load("doors/door_locked.png");
-        _closedDoorImage = SpriteLoader.Load("doors/door_closed.png");
-        _openDoorImage = SpriteLoader.Load("doors/door_open.png");
+        _fireJumpDown = LoadFrames(
+            "characters/fire/03_jump_down", "jump_down_", 3);
 
-        _heartImage = SpriteLoader.Load("collectibles/heart.png");
+        _waterIdle = LoadFrames(
+            "characters/water/01_idle", "idle_", 8);
 
-        // Спрайты движущихся платформ (металлические)
-        _platformLeft = SpriteLoader.Load("moving_platform/metal_left.png");
-        _platformMid = SpriteLoader.Load("moving_platform/metal_mid.png");
-        _platformRight = SpriteLoader.Load("moving_platform/metal_right.png");
+        _waterRun = LoadFrames(
+            "characters/water/02_walk", "walk_", 10);
+
+        _waterJumpUp = LoadFrames(
+            "characters/water/04_j_up", "j_up_", 3);
+
+        _waterJumpDown = LoadFrames(
+            "characters/water/05_j_down", "j_down_", 3);
+
+        _fireCrystalImage =
+            SpriteLoader.Load("collectibles/gem_red.png");
+
+        _waterCrystalImage =
+            SpriteLoader.Load("collectibles/gem_green.png");
+
+        _lockedDoorImage =
+            SpriteLoader.Load("doors/door_locked.png");
+
+        _closedDoorImage =
+            SpriteLoader.Load("doors/door_closed.png");
+
+        _openDoorImage =
+            SpriteLoader.Load("doors/door_open.png");
+
+        _heartImage =
+            SpriteLoader.Load("collectibles/heart.png");
+
+        // Возвращаем металлические спрайты движущихся платформ.
+        _platformLeft =
+            SpriteLoader.Load("moving_platform/metal_left.png");
+
+        _platformMid =
+            SpriteLoader.Load("moving_platform/metal_mid.png");
+
+        _platformRight =
+            SpriteLoader.Load("moving_platform/metal_right.png");
 
         _fireShape = CreateSprite(SpriteWidth, SpriteHeight);
         _waterShape = CreateSprite(SpriteWidth, SpriteHeight);
@@ -143,6 +166,7 @@ public class PlayerRenderer
         Canvas.SetLeft(_completionText, 250);
         Canvas.SetTop(_completionText, 200);
 
+        // Сердца жизней.
         for (int i = 0; i < MaxLives; i++)
         {
             Image fireHeart = CreateSprite(HeartSize, HeartSize);
@@ -167,24 +191,28 @@ public class PlayerRenderer
             Canvas.SetTop(waterHeart, 33);
         }
 
+        // Двери.
         foreach (Door door in map.Doors)
         {
-            Image doorShape = CreateSprite(
-                DoorVisualWidth,
-                DoorVisualHeight);
+            Image doorShape =
+                CreateSprite(DoorVisualWidth, DoorVisualHeight);
 
             _doorShapes.Add(doorShape);
             worldCanvas.Children.Add(doorShape);
 
-            // Иконка над дверью: ♂ для огня, ♀ для воды
             TextBlock icon = new TextBlock
             {
                 FontSize = 22,
                 FontWeight = FontWeights.Bold,
-                Text = door.Type == CrystalType.Fire ? "♂" : "♀",
+
+                Text = door.Type == CrystalType.Fire
+                    ? "♂"
+                    : "♀",
+
                 Foreground = door.Type == CrystalType.Fire
                     ? new SolidColorBrush(Color.FromRgb(255, 90, 60))
                     : new SolidColorBrush(Color.FromRgb(80, 180, 255)),
+
                 Effect = new DropShadowEffect
                 {
                     Color = Colors.Black,
@@ -196,27 +224,39 @@ public class PlayerRenderer
 
             _doorIcons.Add(icon);
             worldCanvas.Children.Add(icon);
+
             Panel.SetZIndex(icon, 15);
         }
 
+        // Кристаллы.
         foreach (Crystal crystal in map.Crystals)
         {
-            Image crystalShape = CreateSprite(
-                CrystalWidth,
-                CrystalHeight);
+            Image crystalShape =
+                CreateSprite(CrystalWidth, CrystalHeight);
 
             _crystalShapes.Add(crystalShape);
             worldCanvas.Children.Add(crystalShape);
         }
 
-        // Движущиеся платформы (рисуем как набор тайлов left/mid/right)
+        // Движущиеся металлические платформы.
         foreach (MovingPlatform platform in map.MovingPlatforms)
         {
-            int tileCount = Math.Max(1, (int)Math.Round(platform.Width / GameMap.TileSize));
+            int tileCount = Math.Max(
+                1,
+                (int)Math.Ceiling(
+                    platform.Width / GameMap.TileSize));
 
             for (int t = 0; t < tileCount; t++)
             {
-                Image tile = CreateSprite(GameMap.TileSize, GameMap.TileSize);
+                double tileWidth = Math.Min(
+                    GameMap.TileSize,
+                    platform.Width - t * GameMap.TileSize);
+
+                Image tile = CreateSprite(
+                    tileWidth,
+                    GameMap.TileSize);
+
+                tile.Stretch = Stretch.Fill;
 
                 if (t == 0)
                     tile.Source = _platformLeft;
@@ -227,16 +267,19 @@ public class PlayerRenderer
 
                 _platformShapes.Add(tile);
                 worldCanvas.Children.Add(tile);
+
                 Panel.SetZIndex(tile, 5);
             }
         }
 
+        // Персонажи.
         worldCanvas.Children.Add(_fireShape);
         worldCanvas.Children.Add(_waterShape);
 
         Panel.SetZIndex(_fireShape, 10);
         Panel.SetZIndex(_waterShape, 10);
 
+        // HUD поверх игрового мира.
         Panel.SetZIndex(_fireCounter, 20);
         Panel.SetZIndex(_waterCounter, 20);
         Panel.SetZIndex(_statusText, 20);
@@ -427,29 +470,41 @@ public class PlayerRenderer
             else
                 shape.Source = _lockedDoorImage;
 
-            double doorLeft = door.X - (DoorVisualWidth - Door.Width) / 2;
-            double doorTop = door.Y - (DoorVisualHeight - Door.Height) + 2;
+            double doorLeft =
+                door.X - (DoorVisualWidth - Door.Width) / 2;
+
+            double doorTop =
+                door.Y - (DoorVisualHeight - Door.Height) + 2;
 
             Canvas.SetLeft(shape, doorLeft);
             Canvas.SetTop(shape, doorTop);
 
-            // Иконка чуть выше двери
             if (i < _doorIcons.Count)
             {
                 TextBlock icon = _doorIcons[i];
-                Canvas.SetLeft(icon, doorLeft + DoorVisualWidth / 2 - 8);
-                Canvas.SetTop(icon, doorTop - 26);
+
+                Canvas.SetLeft(
+                    icon,
+                    doorLeft + DoorVisualWidth / 2 - 8);
+
+                Canvas.SetTop(
+                    icon,
+                    doorTop - 26);
             }
         }
     }
 
-    private void UpdateMovingPlatforms(IReadOnlyList<MovingPlatform> platforms)
+    private void UpdateMovingPlatforms(
+        IReadOnlyList<MovingPlatform> platforms)
     {
         int shapeIndex = 0;
 
         foreach (MovingPlatform platform in platforms)
         {
-            int tileCount = Math.Max(1, (int)Math.Round(platform.Width / GameMap.TileSize));
+            int tileCount = Math.Max(
+                1,
+                (int)Math.Ceiling(
+                    platform.Width / GameMap.TileSize));
 
             for (int t = 0; t < tileCount; t++)
             {
@@ -457,8 +512,19 @@ public class PlayerRenderer
                     break;
 
                 Image tile = _platformShapes[shapeIndex];
-                Canvas.SetLeft(tile, platform.X + t * GameMap.TileSize);
+
+                double tileWidth = Math.Min(
+                    GameMap.TileSize,
+                    platform.Width - t * GameMap.TileSize);
+
+                tile.Width = tileWidth;
+
+                Canvas.SetLeft(
+                    tile,
+                    platform.X + t * GameMap.TileSize);
+
                 Canvas.SetTop(tile, platform.Y);
+
                 shapeIndex++;
             }
         }

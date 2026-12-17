@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 
 namespace ElementsGame.Models;
 
@@ -10,16 +11,17 @@ public class MovingPlatform
     public float Width { get; }
     public float Height { get; } = GameMap.TileSize;
 
-    /// <summary>Начальная X (для осцилляции).</summary>
     public float StartX { get; }
-
-    /// <summary>Конечная X (для осцилляции).</summary>
     public float EndX { get; }
+
+    public float StartY { get; }
+    public float EndY { get; }
 
     public float Speed { get; }
 
-    /// <summary>1 = вправо, -1 = влево.</summary>
     public float Direction { get; set; } = 1f;
+
+    public bool IsVertical => StartY != EndY;
 
     public MovingPlatform(
         float startX,
@@ -27,28 +29,66 @@ public class MovingPlatform
         float y,
         float width = 96f,
         float speed = 60f)
+        : this(startX, endX, y, y, width, speed, 1f)
+    {
+    }
+
+    public MovingPlatform(
+        float startX,
+        float endX,
+        float startY,
+        float endY,
+        float width,
+        float speed,
+        float initialDirection = 1f)
     {
         StartX = Math.Min(startX, endX);
         EndX = Math.Max(startX, endX);
-        X = StartX;
-        Y = y;
+
+        StartY = Math.Min(startY, endY);
+        EndY = Math.Max(startY, endY);
+
         Width = width;
         Speed = speed;
+
+        Direction = initialDirection >= 0 ? 1f : -1f;
+
+        // Разные начальные позиции в зависимости от направления.
+        X = Direction > 0 ? StartX : EndX;
+        Y = Direction > 0 ? StartY : EndY;
     }
 
     public void Update(float deltaTime)
     {
-        X += Direction * Speed * deltaTime;
+        if (IsVertical)
+        {
+            Y += Direction * Speed * deltaTime;
 
-        if (X >= EndX)
-        {
-            X = EndX;
-            Direction = -1f;
+            if (Y >= EndY)
+            {
+                Y = EndY;
+                Direction = -1f;
+            }
+            else if (Y <= StartY)
+            {
+                Y = StartY;
+                Direction = 1f;
+            }
         }
-        else if (X <= StartX)
+        else
         {
-            X = StartX;
-            Direction = 1f;
+            X += Direction * Speed * deltaTime;
+
+            if (X >= EndX)
+            {
+                X = EndX;
+                Direction = -1f;
+            }
+            else if (X <= StartX)
+            {
+                X = StartX;
+                Direction = 1f;
+            }
         }
     }
 }

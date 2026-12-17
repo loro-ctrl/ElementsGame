@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿
+using System.Collections.Generic;
 
 namespace ElementsGame.Models;
 
@@ -18,7 +19,6 @@ public class GameMap
 
     public float FireSpawnX { get; private set; }
     public float FireSpawnY { get; private set; }
-
     public float WaterSpawnX { get; private set; }
     public float WaterSpawnY { get; private set; }
 
@@ -40,7 +40,6 @@ public class GameMap
 
     private void GenerateLevel()
     {
-        // Базовый пол на row 13. Ямы пробивают его и кладут жидкость НИЖЕ (row 14).
         for (int x = 0; x < Width; x++)
             Tiles[13, x] = TileType.Ground;
 
@@ -58,28 +57,22 @@ public class GameMap
         }
     }
 
-    // Уровень 1 — мало статики, путь через движущиеся платформы
     private void GenerateTemple()
     {
-        AddPit(7, 5, TileType.Lava);
-        AddPit(17, 6, TileType.Water);
-        AddPit(28, 5, TileType.Lava);
+        // Две небольшие ямы.
+        AddPit(13, 3, TileType.Lava);
+        AddPit(25, 3, TileType.Water);
 
-        // Низ: только стартовые островки (между ними — ямы)
-        AddPlatform(0, 12, 5);   // старт огня
-        AddPlatform(34, 12, 5);  // старт воды
+        // Низкие площадки, на которые легко запрыгнуть.
+        AddPlatform(5, 11, 4);
+        AddPlatform(18, 11, 4);
+        AddPlatform(31, 11, 4);
 
-        // Середина: редкие островки
-        AddPlatform(12, 10, 4);
-        AddPlatform(22, 10, 4);
-
-        // Верх: кристаллы
-        AddPlatform(3, 7, 4);
-        AddPlatform(16, 6, 5);
-        AddPlatform(30, 7, 4);
+        // Небольшие верхние площадки.
+        AddPlatform(8, 9, 3);
+        AddPlatform(29, 9, 3);
     }
 
-    // Уровень 2
     private void GenerateVolcano()
     {
         AddPit(5, 5, TileType.Lava);
@@ -87,23 +80,19 @@ public class GameMap
         AddPit(22, 5, TileType.Lava);
         AddPit(31, 5, TileType.Water);
 
-        // Низ
         AddPlatform(0, 12, 4);
         AddPlatform(36, 12, 3);
 
-        // Середина — островки
         AddPlatform(10, 10, 3);
         AddPlatform(20, 10, 3);
         AddPlatform(30, 10, 3);
 
-        // Верх
         AddPlatform(4, 7, 3);
         AddPlatform(15, 6, 4);
         AddPlatform(26, 7, 3);
         AddPlatform(34, 6, 3);
     }
 
-    // Уровень 3
     private void GenerateSanctuary()
     {
         AddPit(4, 4, TileType.Water);
@@ -112,32 +101,27 @@ public class GameMap
         AddPit(26, 5, TileType.Lava);
         AddPit(34, 4, TileType.Water);
 
-        // Низ
         AddPlatform(0, 12, 3);
         AddPlatform(37, 12, 2);
 
-        // Середина
         AddPlatform(8, 10, 3);
         AddPlatform(17, 10, 3);
         AddPlatform(27, 10, 3);
 
-        // Верх
         AddPlatform(3, 7, 3);
         AddPlatform(13, 6, 3);
         AddPlatform(22, 5, 4);
         AddPlatform(32, 6, 3);
     }
 
-    // Яма: жидкость ПОД уровнем пола (row 14), пол над ней убирается,
-    // по краям — каменные стенки.
     private void AddPit(int startX, int length, TileType liquid)
     {
         int left = startX - 1;
         int right = startX + length;
 
-        // Боковые стенки (на уровне пола)
         if (left >= 0 && left < Width)
             Tiles[13, left] = TileType.Stone;
+
         if (right >= 0 && right < Width)
             Tiles[13, right] = TileType.Stone;
 
@@ -146,11 +130,8 @@ public class GameMap
             if (x < 0 || x >= Width)
                 continue;
 
-            // Убираем пол — образуется провал
-            Tiles[13, x] = TileType.Empty;
-
-            // Жидкость строго под землёй
-            Tiles[14, x] = liquid;
+            Tiles[13, x] = liquid;
+            Tiles[14, x] = TileType.PitFloor;
         }
     }
 
@@ -163,24 +144,28 @@ public class GameMap
 
             Tiles[row, x] = TileType.Stone;
 
-            // Не даём блокам складываться в 2+ этажа:
-            // убираем землю сразу под платформой (жидкость не трогаем).
             if (row + 1 < Height && Tiles[row + 1, x] == TileType.Ground)
                 Tiles[row + 1, x] = TileType.Empty;
         }
     }
+
+
+
 
     private void GenerateCrystals()
     {
         switch (Level)
         {
             case 1:
-                AddCrystal(4, 6, CrystalType.Fire);
-                AddCrystal(17, 5, CrystalType.Fire);
-                AddCrystal(19, 5, CrystalType.Fire);
-                AddCrystal(31, 6, CrystalType.Water);
-                AddCrystal(33, 6, CrystalType.Water);
-                AddCrystal(18, 9, CrystalType.Water);
+                // Огонь — правая половина уровня.
+                AddCrystal(19, 11, CrystalType.Fire); // Нижняя центральная
+                AddCrystal(32, 11, CrystalType.Fire); // Нижняя правая
+                AddCrystal(30, 9, CrystalType.Fire);  // Верхняя правая
+
+                // Вода — левая половина уровня.
+                AddCrystal(6, 11, CrystalType.Water); // Нижняя левая
+                AddCrystal(9, 9, CrystalType.Water);  // Верхняя левая
+                AddCrystal(33, 9, CrystalType.Water); // Верхняя правая
                 break;
 
             case 2:
@@ -215,10 +200,14 @@ public class GameMap
 
     private void GenerateDoors()
     {
-        float doorY = 12 * TileSize - Door.Height + 4;
+        float doorY = 13 * TileSize - Door.Height;
 
-        Doors.Add(new Door(8, doorY, CrystalType.Fire));
-        Doors.Add(new Door(Width * TileSize - Door.Width - 8, doorY, CrystalType.Water));
+        Doors.Add(new Door(8, doorY, CrystalType.Water));
+
+        Doors.Add(new Door(
+            Width * TileSize - Door.Width - 8,
+            doorY,
+            CrystalType.Fire));
     }
 
     private void GenerateMovingPlatforms()
@@ -226,43 +215,47 @@ public class GameMap
         switch (Level)
         {
             case 1:
-                // Нижний ярус — мосты через ямы
-                MovingPlatforms.Add(new MovingPlatform(
-                    5 * TileSize, 12 * TileSize, 12 * TileSize, 2.5f * TileSize, 55f));
-                MovingPlatforms.Add(new MovingPlatform(
-                    16 * TileSize, 23 * TileSize, 12 * TileSize, 2.5f * TileSize, 50f));
-                MovingPlatforms.Add(new MovingPlatform(
-                    26 * TileSize, 33 * TileSize, 12 * TileSize, 2.5f * TileSize, 55f));
-
-                // Подъём наверх
-                MovingPlatforms.Add(new MovingPlatform(
-                    8 * TileSize, 14 * TileSize, 8 * TileSize, 2 * TileSize, 45f));
-                MovingPlatforms.Add(new MovingPlatform(
-                    24 * TileSize, 30 * TileSize, 8 * TileSize, 2 * TileSize, 45f));
+                // На первом уровне движущиеся платформы не нужны.
                 break;
 
             case 2:
                 MovingPlatforms.Add(new MovingPlatform(
-                    4 * TileSize, 10 * TileSize, 12 * TileSize, 2.5f * TileSize, 60f));
+                    4 * TileSize, 10 * TileSize,
+                    12 * TileSize, 2.5f * TileSize, 60f));
+
                 MovingPlatforms.Add(new MovingPlatform(
-                    13 * TileSize, 20 * TileSize, 12 * TileSize, 2.5f * TileSize, 65f));
+                    13 * TileSize, 20 * TileSize,
+                    12 * TileSize, 2.5f * TileSize, 65f));
+
                 MovingPlatforms.Add(new MovingPlatform(
-                    23 * TileSize, 30 * TileSize, 12 * TileSize, 2.5f * TileSize, 60f));
+                    23 * TileSize, 30 * TileSize,
+                    12 * TileSize, 2.5f * TileSize, 60f));
+
                 MovingPlatforms.Add(new MovingPlatform(
-                    12 * TileSize, 18 * TileSize, 8 * TileSize, 2 * TileSize, 50f));
+                    12 * TileSize, 18 * TileSize,
+                    8 * TileSize, 2 * TileSize, 50f));
                 break;
 
             case 3:
                 MovingPlatforms.Add(new MovingPlatform(
-                    3 * TileSize, 8 * TileSize, 12 * TileSize, 2 * TileSize, 70f));
+                    3 * TileSize, 8 * TileSize,
+                    12 * TileSize, 2 * TileSize, 70f));
+
                 MovingPlatforms.Add(new MovingPlatform(
-                    11 * TileSize, 17 * TileSize, 12 * TileSize, 2 * TileSize, 75f));
+                    11 * TileSize, 17 * TileSize,
+                    12 * TileSize, 2 * TileSize, 75f));
+
                 MovingPlatforms.Add(new MovingPlatform(
-                    20 * TileSize, 26 * TileSize, 12 * TileSize, 2 * TileSize, 70f));
+                    20 * TileSize, 26 * TileSize,
+                    12 * TileSize, 2 * TileSize, 70f));
+
                 MovingPlatforms.Add(new MovingPlatform(
-                    28 * TileSize, 34 * TileSize, 12 * TileSize, 2 * TileSize, 75f));
+                    28 * TileSize, 34 * TileSize,
+                    12 * TileSize, 2 * TileSize, 75f));
+
                 MovingPlatforms.Add(new MovingPlatform(
-                    15 * TileSize, 22 * TileSize, 7 * TileSize, 2 * TileSize, 55f));
+                    15 * TileSize, 22 * TileSize,
+                    7 * TileSize, 2 * TileSize, 55f));
                 break;
         }
     }
