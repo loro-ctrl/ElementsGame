@@ -50,6 +50,8 @@ public partial class GameView : Window
         _level = Math.Clamp(level, 1, 3);
         _menuWindow = menuWindow;
 
+        ConfigureAtmosphere();
+
         DataContext = new GameViewModel();
 
         Title = $"Elements: Two Souls — Level {_level}";
@@ -84,6 +86,46 @@ public partial class GameView : Window
 
         Loaded += OnWindowLoaded;
         Closed += OnWindowClosed;
+    }
+
+    // НАСТРОЙКА ТОНИРОВКИ
+
+    private void ConfigureAtmosphere()
+    {
+        Color topColor;
+        Color bottomColor;
+
+        switch (_level)
+        {
+            case 1:
+                topColor = Color.FromArgb(80, 55, 75, 45);
+                bottomColor = Color.FromArgb(90, 35, 50, 30);
+                break;
+
+            case 2:
+                topColor = Color.FromArgb(85, 130, 55, 25);
+                bottomColor = Color.FromArgb(80, 70, 25, 15);
+                break;
+
+            default:
+                topColor = Color.FromArgb(80, 20, 70, 95);
+                bottomColor = Color.FromArgb(85, 10, 35, 60);
+                break;
+        }
+
+        LinearGradientBrush atmosphereBrush = new()
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(0, 1)
+        };
+
+        atmosphereBrush.GradientStops.Add(
+            new GradientStop(topColor, 0));
+
+        atmosphereBrush.GradientStops.Add(
+            new GradientStop(bottomColor, 1));
+
+        AtmosphereOverlay.Fill = atmosphereBrush;
     }
 
     private void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -194,9 +236,7 @@ public partial class GameView : Window
             _gameMap.MovingPlatforms);
     }
 
-    // =========================
     // ПАУЗА
-    // =========================
 
     private void TogglePause()
     {
@@ -233,9 +273,7 @@ public partial class GameView : Window
             TogglePause();
     }
 
-    // =========================
     // ПОБЕДА И ПОРАЖЕНИЕ
-    // =========================
 
     private void ShowVictoryScreen()
     {
@@ -293,9 +331,7 @@ public partial class GameView : Window
         }
     }
 
-    // =========================
     // ПЕРЕЗАПУСК И ПЕРЕХОДЫ
-    // =========================
 
     private void RestartButton_Click(
         object sender,
@@ -355,9 +391,7 @@ public partial class GameView : Window
         Close();
     }
 
-    // =========================
     // КЛАВИАТУРА
-    // =========================
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
@@ -381,10 +415,7 @@ public partial class GameView : Window
         _pressedKeys.Remove(e.Key);
     }
 
-    // =========================
     // ЗАКРЫТИЕ ОКНА
-    // =========================
-
     private void OnWindowClosed(object? sender, EventArgs e)
     {
         if (_renderingStarted)

@@ -10,9 +10,6 @@ public class MapRenderer
 {
     private readonly Canvas _canvas;
 
-    // Запас фона за пределами игрового мира.
-    private const int BackgroundMargin = 2000;
-
     public MapRenderer(Canvas canvas)
     {
         _canvas = canvas;
@@ -21,8 +18,6 @@ public class MapRenderer
     public void Draw(GameMap map)
     {
         _canvas.Children.Clear();
-
-        DrawAtmosphere(map);
 
         for (int y = 0; y < map.Height; y++)
         {
@@ -39,55 +34,6 @@ public class MapRenderer
                     DrawColoredTile(tile, x, y, map.Level);
             }
         }
-    }
-
-    private void DrawAtmosphere(GameMap map)
-    {
-        Color topColor;
-        Color bottomColor;
-
-        switch (map.Level)
-        {
-            case 1:
-                // Тёплый храмовый тон.
-                topColor = Color.FromArgb(80, 55, 75, 45);
-                bottomColor = Color.FromArgb(90, 35, 50, 30);
-                break;
-
-            case 2:
-                // Вулканический красно-оранжевый.
-                topColor = Color.FromArgb(85, 130, 55, 25);
-                bottomColor = Color.FromArgb(80, 70, 25, 15);
-                break;
-
-            default:
-                // Глубокий подводный сине-зелёный.
-                topColor = Color.FromArgb(80, 20, 70, 95);
-                bottomColor = Color.FromArgb(85, 10, 35, 60);
-                break;
-        }
-
-        double worldWidth = map.Width * GameMap.TileSize;
-        double worldHeight = map.Height * GameMap.TileSize;
-
-        Rectangle atmosphere = new Rectangle
-        {
-            Width = worldWidth + BackgroundMargin * 2,
-            Height = worldHeight + BackgroundMargin * 2,
-
-            Fill = new LinearGradientBrush(
-                topColor,
-                bottomColor,
-                90),
-
-            IsHitTestVisible = false
-        };
-
-        // Растягиваем заливку за все края игрового мира.
-        Canvas.SetLeft(atmosphere, -BackgroundMargin);
-        Canvas.SetTop(atmosphere, -BackgroundMargin);
-
-        _canvas.Children.Add(atmosphere);
     }
 
     private void DrawPlatformTile(GameMap map, int x, int y)

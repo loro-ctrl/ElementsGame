@@ -58,16 +58,23 @@
                           Height="480"
                           ClipToBounds="True">
 
+                        <!-- ФОНОВОЕ ИЗОБРАЖЕНИЕ -->
                         <Image Source="/Resources/Sprites/background/cave_wall_bg.png"
                                Stretch="Fill"
                                RenderOptions.BitmapScalingMode="NearestNeighbor"/>
 
+                        <!-- ТОНИРОВКА НА ВЕСЬ ЭКРАН -->
+                        <Rectangle x:Name="AtmosphereOverlay"
+                                   IsHitTestVisible="False"/>
+
+                        <!-- ИГРОВОЙ МИР -->
                         <Canvas x:Name="WorldCanvas"
                                 Width="1280"
                                 Height="480"
                                 ClipToBounds="True"
                                 RenderTransformOrigin="0,0"/>
 
+                        <!-- ИНТЕРФЕЙС ИГРЫ -->
                         <Canvas x:Name="HudCanvas"
                                 Width="800"
                                 Height="480"
