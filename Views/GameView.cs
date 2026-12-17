@@ -25,6 +25,7 @@ public partial class GameView : Window
     private readonly TranslateTransform _cameraTransform = new();
 
     private readonly int _level;
+    private readonly MainWindow? _menuWindow;
 
     private const double ViewportWidth = 800;
     private const double ViewportHeight = 480;
@@ -32,16 +33,22 @@ public partial class GameView : Window
     private bool _renderingStarted;
     private bool _victoryShown;
     private bool _gameOverShown;
+    private bool _paused;
 
-    public GameView() : this(1)
+    public GameView() : this(1, null)
     {
     }
 
-    public GameView(int level)
+    public GameView(int level) : this(level, null)
+    {
+    }
+
+    public GameView(int level, MainWindow? menuWindow)
     {
         InitializeComponent();
 
         _level = Math.Clamp(level, 1, 3);
+        _menuWindow = menuWindow;
 
         DataContext = new GameViewModel();
 
@@ -70,8 +77,6 @@ public partial class GameView : Window
             _gameMap);
 
         UpdateVisuals();
-
-        // Сразу выставляем камеру так, чтобы были видны оба героя.
         UpdateCamera(1);
 
         PreviewKeyDown += OnKeyDown;
@@ -96,23 +101,21 @@ public partial class GameView : Window
         double elapsed = _stopwatch.Elapsed.TotalSeconds;
         _stopwatch.Restart();
 
+        if (_paused || _victoryShown || _gameOverShown)
+            return;
+
         float deltaTime = (float)Math.Clamp(elapsed, 0, 0.05);
 
         _gameEngine.Update(_pressedKeys, deltaTime);
 
         UpdateCamera(deltaTime);
-
         UpdateVisuals();
 
         if (_gameEngine.GameCompleted && !_victoryShown)
-        {
             ShowVictoryScreen();
-        }
 
         if (_gameEngine.GameOver && !_gameOverShown)
-        {
             ShowGameOverScreen();
-        }
     }
 
     private void UpdateCamera(float deltaTime)
@@ -120,26 +123,18 @@ public partial class GameView : Window
         double worldWidth = _gameMap.Width * GameMap.TileSize;
         double worldHeight = _gameMap.Height * GameMap.TileSize;
 
-        double fireCenter =
-            _gameEngine.FirePlayer.X + 12;
+        double fireCenter = _gameEngine.FirePlayer.X + 12;
+        double waterCenter = _gameEngine.WaterPlayer.X + 12;
 
-        double waterCenter =
-            _gameEngine.WaterPlayer.X + 12;
+        double playersCenter = (fireCenter + waterCenter) / 2.0;
+        double playersDistance = Math.Abs(waterCenter - fireCenter);
 
-        double playersCenter =
-            (fireCenter + waterCenter) / 2.0;
-
-        double playersDistance =
-            Math.Abs(waterCenter - fireCenter);
-
-        // Чем дальше герои друг от друга, тем сильнее камера отдаляется.
         double requiredWidth = playersDistance + 180;
 
         double desiredScale = Math.Min(
             1.0,
             ViewportWidth / requiredWidth);
 
-        // Не позволяем камере приближаться слишком близко.
         desiredScale = Math.Max(0.5, desiredScale);
 
         double smoothing = Math.Min(1, deltaTime * 5);
@@ -156,12 +151,10 @@ public partial class GameView : Window
         double scaledWorldHeight =
             worldHeight * _cameraScale.ScaleY;
 
-        // Центрируем героев по горизонтали.
         double desiredX =
             ViewportWidth / 2.0 -
             playersCenter * _cameraScale.ScaleX;
 
-        // Не показываем пространство за границами карты.
         if (scaledWorldWidth <= ViewportWidth)
         {
             desiredX =
@@ -175,7 +168,6 @@ public partial class GameView : Window
                 0);
         }
 
-        // Центрируем карту по вертикали.
         double desiredY =
             (ViewportHeight - scaledWorldHeight) / 2.0;
 
@@ -187,20 +179,63 @@ public partial class GameView : Window
     }
 
     private void UpdateVisuals()
-{
-    _playerRenderer.Update(
-        _gameEngine.FirePlayer,
-        _gameEngine.WaterPlayer,
-        _gameMap.Crystals,
-        _gameEngine.FireCrystalsCollected,
-        _gameEngine.WaterCrystalsCollected,
-        _gameMap.Doors,
-        _gameEngine.AllCrystalsCollected,
-        _gameEngine.GameCompleted,
-        _gameEngine.FireLives,
-        _gameEngine.WaterLives,
-        _gameMap.MovingPlatforms);
-}
+    {
+        _playerRenderer.Update(
+            _gameEngine.FirePlayer,
+            _gameEngine.WaterPlayer,
+            _gameMap.Crystals,
+            _gameEngine.FireCrystalsCollected,
+            _gameEngine.WaterCrystalsCollected,
+            _gameMap.Doors,
+            _gameEngine.AllCrystalsCollected,
+            _gameEngine.GameCompleted,
+            _gameEngine.FireLives,
+            _gameEngine.WaterLives,
+            _gameMap.MovingPlatforms);
+    }
+
+    // =========================
+    // ПАУЗА
+    // =========================
+
+    private void TogglePause()
+    {
+        if (_victoryShown || _gameOverShown)
+            return;
+
+        _paused = !_paused;
+
+        _pressedKeys.Clear();
+
+        PauseOverlay.Visibility = _paused
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        if (!_paused)
+        {
+            _stopwatch.Restart();
+            Focus();
+        }
+    }
+
+    private void PauseButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        TogglePause();
+    }
+
+    private void ResumeButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        if (_paused)
+            TogglePause();
+    }
+
+    // =========================
+    // ПОБЕДА И ПОРАЖЕНИЕ
+    // =========================
 
     private void ShowVictoryScreen()
     {
@@ -208,8 +243,11 @@ public partial class GameView : Window
 
         _pressedKeys.Clear();
 
+        _menuWindow?.UnlockNextLevel(_level);
+
         VictoryOverlay.Visibility = Visibility.Visible;
         GameOverOverlay.Visibility = Visibility.Collapsed;
+        PauseOverlay.Visibility = Visibility.Collapsed;
 
         if (_level < 3)
         {
@@ -239,6 +277,7 @@ public partial class GameView : Window
 
         GameOverOverlay.Visibility = Visibility.Visible;
         VictoryOverlay.Visibility = Visibility.Collapsed;
+        PauseOverlay.Visibility = Visibility.Collapsed;
 
         GameOverTitle.Text = "GAME OVER!";
 
@@ -254,7 +293,13 @@ public partial class GameView : Window
         }
     }
 
-    private void RestartButton_Click(object sender, RoutedEventArgs e)
+    // =========================
+    // ПЕРЕЗАПУСК И ПЕРЕХОДЫ
+    // =========================
+
+    private void RestartButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
         OpenLevel(_level);
     }
@@ -266,31 +311,66 @@ public partial class GameView : Window
         OpenLevel(_level);
     }
 
-    private void NextLevelButton_Click(object sender, RoutedEventArgs e)
+    private void NextLevelButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
         if (_level < 3)
-        {
             OpenLevel(_level + 1);
-        }
     }
 
-    private void ExitButton_Click(object sender, RoutedEventArgs e)
+    private void ReturnToMenuButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
+        ReturnToMenu();
+    }
+
+    private void ReturnToMenu()
+    {
+        _pressedKeys.Clear();
+
+        if (_menuWindow != null)
+        {
+            _menuWindow.Show();
+            _menuWindow.Activate();
+        }
+
         Close();
+    }
+
+    private void ExitButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        Application.Current.Shutdown();
     }
 
     private void OpenLevel(int level)
     {
-        GameView newWindow = new GameView(level);
+        GameView newWindow = new GameView(level, _menuWindow);
 
         newWindow.Show();
 
         Close();
     }
 
+    // =========================
+    // КЛАВИАТУРА
+    // =========================
+
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if (_victoryShown || _gameOverShown)
+        if (e.Key == Key.Escape)
+        {
+            if (!_victoryShown && !_gameOverShown)
+                TogglePause();
+
+            e.Handled = true;
+            return;
+        }
+
+        if (_victoryShown || _gameOverShown || _paused)
             return;
 
         _pressedKeys.Add(e.Key);
@@ -300,6 +380,10 @@ public partial class GameView : Window
     {
         _pressedKeys.Remove(e.Key);
     }
+
+    // =========================
+    // ЗАКРЫТИЕ ОКНА
+    // =========================
 
     private void OnWindowClosed(object? sender, EventArgs e)
     {

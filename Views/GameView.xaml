@@ -7,64 +7,144 @@
         WindowStartupLocation="CenterScreen"
         Background="#171923">
 
-	<Grid>
-		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto"/>
-			<RowDefinition Height="*"/>
-			<RowDefinition Height="Auto"/>
-		</Grid.RowDefinitions>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-		<Border Grid.Row="0"
+        <Border Grid.Row="0"
                 Background="#222735"
                 Padding="15">
 
-			<TextBlock Text="ELEMENTS: TWO SOULS"
-                       Foreground="White"
-                       FontSize="22"
-                       FontWeight="Bold"
-                       HorizontalAlignment="Center"/>
-		</Border>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-		<Border Grid.Row="1"
+                <Button Content="ПАУЗА"
+                        Width="100"
+                        Height="34"
+                        Background="#414B60"
+                        Foreground="White"
+                        FontWeight="Bold"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="PauseButton_Click"/>
+
+                <TextBlock Grid.Column="1"
+                           Text="ELEMENTS: TWO SOULS"
+                           Foreground="White"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
                 Margin="20"
                 Background="#252B38"
                 BorderBrush="#414B60"
                 BorderThickness="2"
                 CornerRadius="8">
 
-			<Grid ClipToBounds="True">
+            <Grid ClipToBounds="True">
 
-				<Viewbox Stretch="Uniform">
-					<Grid Width="800"
+                <Viewbox Stretch="Uniform">
+                    <Grid Width="800"
                           Height="480"
                           ClipToBounds="True">
 
-						<Image Source="/Resources/Sprites/background/cave_wall_bg.png"
+                        <Image Source="/Resources/Sprites/background/cave_wall_bg.png"
                                Stretch="Fill"
                                RenderOptions.BitmapScalingMode="NearestNeighbor"/>
 
-						<!-- Игровой мир. Его ширина задаётся в GameView.cs -->
-						<Canvas x:Name="WorldCanvas"
+                        <Canvas x:Name="WorldCanvas"
                                 Width="1280"
                                 Height="480"
                                 ClipToBounds="True"
                                 RenderTransformOrigin="0,0"/>
 
-						<!-- Интерфейс остаётся неподвижным при движении камеры -->
-						<Canvas x:Name="HudCanvas"
+                        <Canvas x:Name="HudCanvas"
                                 Width="800"
                                 Height="480"
                                 IsHitTestVisible="False"/>
 
-					</Grid>
-				</Viewbox>
+                    </Grid>
+                </Viewbox>
 
-				<!-- Экран победы -->
-				<Grid x:Name="VictoryOverlay"
+                <!-- ПАУЗА -->
+                <Grid x:Name="PauseOverlay"
                       Visibility="Collapsed"
                       Background="#DD090D18">
 
-					<Border Background="#252B38"
+                    <Border Background="#252B38"
+                            BorderBrush="#D6A84F"
+                            BorderThickness="2"
+                            CornerRadius="14"
+                            Padding="35"
+                            Width="400"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                        <StackPanel HorizontalAlignment="Center">
+
+                            <TextBlock Text="ПАУЗА"
+                                       Foreground="#FFD76A"
+                                       FontSize="34"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,25"/>
+
+                            <Button Content="ПРОДОЛЖИТЬ"
+                                    Width="240"
+                                    Height="44"
+                                    Margin="0,5"
+                                    Background="#414B60"
+                                    Foreground="White"
+                                    FontWeight="Bold"
+                                    Click="ResumeButton_Click"/>
+
+                            <Button Content="НАЧАТЬ ЗАНОВО"
+                                    Width="240"
+                                    Height="44"
+                                    Margin="0,5"
+                                    Background="#414B60"
+                                    Foreground="White"
+                                    FontWeight="Bold"
+                                    Click="RestartButton_Click"/>
+
+                            <Button Content="В ГЛАВНОЕ МЕНЮ"
+                                    Width="240"
+                                    Height="44"
+                                    Margin="0,5"
+                                    Background="#303847"
+                                    Foreground="White"
+                                    FontWeight="Bold"
+                                    Click="ReturnToMenuButton_Click"/>
+
+                            <Button Content="ВЫХОД"
+                                    Width="240"
+                                    Height="44"
+                                    Margin="0,15,0,0"
+                                    Background="#713B43"
+                                    Foreground="White"
+                                    FontWeight="Bold"
+                                    Click="ExitButton_Click"/>
+
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ПОБЕДА -->
+                <Grid x:Name="VictoryOverlay"
+                      Visibility="Collapsed"
+                      Background="#DD090D18">
+
+                    <Border Background="#252B38"
                             BorderBrush="#D6A84F"
                             BorderThickness="2"
                             CornerRadius="14"
@@ -73,9 +153,9 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
 
-						<StackPanel HorizontalAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center">
 
-							<TextBlock x:Name="VictoryTitle"
+                            <TextBlock x:Name="VictoryTitle"
                                        Text="LEVEL COMPLETED!"
                                        Foreground="#FFD76A"
                                        FontSize="30"
@@ -83,7 +163,7 @@
                                        TextAlignment="Center"
                                        Margin="0,0,0,15"/>
 
-							<TextBlock x:Name="VictoryDescription"
+                            <TextBlock x:Name="VictoryDescription"
                                        Text="Оба героя добрались до своих дверей!"
                                        Foreground="White"
                                        FontSize="16"
@@ -91,7 +171,7 @@
                                        TextWrapping="Wrap"
                                        Margin="0,0,0,25"/>
 
-							<Button Content="ЗАНОВО"
+                            <Button Content="ЗАНОВО"
                                     Width="220"
                                     Height="42"
                                     Margin="0,5"
@@ -100,7 +180,7 @@
                                     FontWeight="Bold"
                                     Click="RestartButton_Click"/>
 
-							<Button x:Name="NextLevelButton"
+                            <Button x:Name="NextLevelButton"
                                     Content="СЛЕДУЮЩИЙ УРОВЕНЬ"
                                     Width="220"
                                     Height="42"
@@ -110,24 +190,34 @@
                                     FontWeight="Bold"
                                     Click="NextLevelButton_Click"/>
 
-							<Button Content="ВЫХОД"
+                            <Button Content="В ГЛАВНОЕ МЕНЮ"
                                     Width="220"
-                                    Height="36"
+                                    Height="42"
                                     Margin="0,15,0,0"
                                     Background="#303847"
                                     Foreground="White"
+                                    FontWeight="Bold"
+                                    Click="ReturnToMenuButton_Click"/>
+
+                            <Button Content="ВЫХОД"
+                                    Width="220"
+                                    Height="36"
+                                    Margin="0,7,0,0"
+                                    Background="#713B43"
+                                    Foreground="White"
+                                    FontWeight="Bold"
                                     Click="ExitButton_Click"/>
 
-						</StackPanel>
-					</Border>
-				</Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
-				<!-- Экран поражения -->
-				<Grid x:Name="GameOverOverlay"
+                <!-- ПОРАЖЕНИЕ -->
+                <Grid x:Name="GameOverOverlay"
                       Visibility="Collapsed"
                       Background="#E5090D18">
 
-					<Border Background="#252B38"
+                    <Border Background="#252B38"
                             BorderBrush="#B94A52"
                             BorderThickness="2"
                             CornerRadius="14"
@@ -136,9 +226,9 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
 
-						<StackPanel HorizontalAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center">
 
-							<TextBlock x:Name="GameOverTitle"
+                            <TextBlock x:Name="GameOverTitle"
                                        Text="GAME OVER!"
                                        Foreground="#FF6666"
                                        FontSize="34"
@@ -146,7 +236,7 @@
                                        TextAlignment="Center"
                                        Margin="0,0,0,15"/>
 
-							<TextBlock x:Name="GameOverDescription"
+                            <TextBlock x:Name="GameOverDescription"
                                        Text="Вы потеряли все жизни!"
                                        Foreground="White"
                                        FontSize="16"
@@ -154,7 +244,7 @@
                                        TextWrapping="Wrap"
                                        Margin="0,0,0,25"/>
 
-							<Button Content="ПОПРОБОВАТЬ СНОВА"
+                            <Button Content="ПОПРОБОВАТЬ СНОВА"
                                     Width="240"
                                     Height="44"
                                     Margin="0,5"
@@ -163,29 +253,39 @@
                                     FontWeight="Bold"
                                     Click="GameOverRestartButton_Click"/>
 
-							<Button Content="ВЫХОД"
+                            <Button Content="В ГЛАВНОЕ МЕНЮ"
                                     Width="220"
-                                    Height="36"
+                                    Height="42"
                                     Margin="0,15,0,0"
                                     Background="#303847"
                                     Foreground="White"
+                                    FontWeight="Bold"
+                                    Click="ReturnToMenuButton_Click"/>
+
+                            <Button Content="ВЫХОД"
+                                    Width="220"
+                                    Height="36"
+                                    Margin="0,7,0,0"
+                                    Background="#713B43"
+                                    Foreground="White"
+                                    FontWeight="Bold"
                                     Click="ExitButton_Click"/>
 
-						</StackPanel>
-					</Border>
-				</Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
-			</Grid>
-		</Border>
+            </Grid>
+        </Border>
 
-		<Border Grid.Row="2"
+        <Border Grid.Row="2"
                 Background="#222735"
                 Padding="12">
 
-			<TextBlock Text="Огонь: A / D — движение, W — прыжок     |     Вода: ← / → — движение, ↑ — прыжок"
+            <TextBlock Text="Огонь: A / D — движение, W — прыжок     |     Вода: ← / → — движение, ↑ — прыжок     |     ESC — пауза"
                        Foreground="White"
                        FontSize="14"
                        HorizontalAlignment="Center"/>
-		</Border>
-	</Grid>
+        </Border>
+    </Grid>
 </Window>
