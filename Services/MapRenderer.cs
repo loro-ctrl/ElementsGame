@@ -1,3 +1,4 @@
+
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -9,6 +10,9 @@ public class MapRenderer
 {
     private readonly Canvas _canvas;
 
+    // Запас фона за пределами игрового мира.
+    private const int BackgroundMargin = 2000;
+
     public MapRenderer(Canvas canvas)
     {
         _canvas = canvas;
@@ -19,7 +23,6 @@ public class MapRenderer
         _canvas.Children.Clear();
 
         DrawAtmosphere(map);
-        DrawWallDecorations(map);
 
         for (int y = 0; y < map.Height; y++)
         {
@@ -46,61 +49,45 @@ public class MapRenderer
         switch (map.Level)
         {
             case 1:
-                // Тёплый храмовый тон
+                // Тёплый храмовый тон.
                 topColor = Color.FromArgb(80, 55, 75, 45);
                 bottomColor = Color.FromArgb(90, 35, 50, 30);
                 break;
 
             case 2:
-                // Вулканический красно-оранжевый
+                // Вулканический красно-оранжевый.
                 topColor = Color.FromArgb(85, 130, 55, 25);
                 bottomColor = Color.FromArgb(80, 70, 25, 15);
                 break;
 
             default:
-                // Глубокий подводный сине-зелёный
+                // Глубокий подводный сине-зелёный.
                 topColor = Color.FromArgb(80, 20, 70, 95);
                 bottomColor = Color.FromArgb(85, 10, 35, 60);
                 break;
         }
 
+        double worldWidth = map.Width * GameMap.TileSize;
+        double worldHeight = map.Height * GameMap.TileSize;
+
         Rectangle atmosphere = new Rectangle
         {
-            Width = map.Width * GameMap.TileSize,
-            Height = map.Height * GameMap.TileSize,
+            Width = worldWidth + BackgroundMargin * 2,
+            Height = worldHeight + BackgroundMargin * 2,
+
             Fill = new LinearGradientBrush(
                 topColor,
                 bottomColor,
-                90)
+                90),
+
+            IsHitTestVisible = false
         };
+
+        // Растягиваем заливку за все края игрового мира.
+        Canvas.SetLeft(atmosphere, -BackgroundMargin);
+        Canvas.SetTop(atmosphere, -BackgroundMargin);
 
         _canvas.Children.Add(atmosphere);
-    }
-
-    private void DrawWallDecorations(GameMap map)
-    {
-        // Минимальные декорации — без визуального мусора.
-        // Только лёгкие вертикальные акценты по краям.
-        Color accent = map.Level switch
-        {
-            1 => Color.FromArgb(40, 90, 120, 70),
-            2 => Color.FromArgb(45, 140, 70, 30),
-            _ => Color.FromArgb(45, 40, 90, 120)
-        };
-
-        // Две тонкие колонны по краям экрана
-        foreach (int x in new[] { 40, 740 })
-        {
-            Rectangle column = new Rectangle
-            {
-                Width = 10,
-                Height = 280,
-                Fill = new SolidColorBrush(accent)
-            };
-            Canvas.SetLeft(column, x);
-            Canvas.SetTop(column, 60);
-            _canvas.Children.Add(column);
-        }
     }
 
     private void DrawPlatformTile(GameMap map, int x, int y)
