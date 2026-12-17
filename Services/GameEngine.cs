@@ -11,9 +11,12 @@ public class GameEngine
     private readonly GameMap _map;
     private readonly HashSet<Key> _previousKeys = new();
 
-    // Платформы, на которых в данный момент стоят персонажи.
+    // Платформы, на которых стоят персонажи.
     private MovingPlatform? _firePlatform;
     private MovingPlatform? _waterPlatform;
+
+    // Положение платформ до их последнего перемещения.
+    private readonly Dictionary<MovingPlatform, float> _previousPlatformY = new();
 
     public Player FirePlayer { get; }
     public Player WaterPlayer { get; }
@@ -72,6 +75,10 @@ public class GameEngine
         if (GameCompleted || GameOver)
             return;
 
+        // Защита от слишком большого скачка времени
+        // при временной остановке окна.
+        deltaTime = Math.Clamp(deltaTime, 0f, 0.033f);
+
         UpdateMovingPlatforms(deltaTime);
 
         bool fireJumpPressed =
@@ -103,21 +110,29 @@ public class GameEngine
             _previousKeys.Add(key);
     }
 
+    // =========================
+    // ДВИЖЕНИЕ ПЛАТФОРМ
+    // =========================
+
     private void UpdateMovingPlatforms(float deltaTime)
     {
+        _previousPlatformY.Clear();
+
         foreach (MovingPlatform platform in _map.MovingPlatforms)
         {
             float oldX = platform.X;
             float oldY = platform.Y;
 
-            // Каждая платформа обновляется самостоятельно.
+            // Запоминаем положение до движения.
+            _previousPlatformY[platform] = oldY;
+
             platform.Update(deltaTime);
 
             float deltaX = platform.X - oldX;
             float deltaY = platform.Y - oldY;
 
-            // Переносим только того персонажа,
-            // который действительно стоит на этой платформе.
+            // Если персонаж стоял на платформе,
+            // перемещаем его вместе с ней.
             if (ReferenceEquals(_firePlatform, platform))
                 CarryPlayer(FirePlayer, deltaX, deltaY);
 
@@ -139,6 +154,10 @@ public class GameEngine
             0,
             _map.Width * GameMap.TileSize - player.Width);
     }
+
+    // =========================
+    // СВЯЗЬ ПЕРСОНАЖЕЙ С ПЛАТФОРМАМИ
+    // =========================
 
     private MovingPlatform? GetPlayerPlatform(Player player)
     {
@@ -165,6 +184,10 @@ public class GameEngine
             player.X + player.Width > platform.X + 2f &&
             player.X < platform.X + platform.Width - 2f;
     }
+
+    // =========================
+    // ОБНОВЛЕНИЕ ПЕРСОНАЖА
+    // =========================
 
     private void UpdatePlayer(
         Player player,
@@ -210,8 +233,7 @@ public class GameEngine
             player.VelocityX = 0;
         }
 
-        // Если персонаж ушёл с движущейся платформы,
-        // он больше не должен перемещаться вместе с ней.
+        // Проверяем, не сошёл ли персонаж с движущейся платформы.
         if (currentPlatform != null)
         {
             bool stillOnPlatform =
@@ -249,7 +271,7 @@ public class GameEngine
 
         player.IsOnGround = false;
 
-        // Сначала проверяем столкновение со статичными блоками.
+        // Сначала проверяем статичные платформы и блоки.
         if (IsColliding(player))
         {
             player.Y = previousY;
@@ -262,32 +284,11 @@ public class GameEngine
         }
         else
         {
-            // Затем проверяем приземление на движущуюся платформу.
-            if (oldVelocityY >= 0)
-            {
-                foreach (MovingPlatform platform in _map.MovingPlatforms)
-                {
-                    float currentBottom = player.Y + player.Height;
-
-                    bool crossedPlatformTop =
-                        previousBottom <= platform.Y + 3f &&
-                        currentBottom >= platform.Y;
-
-                    bool overlapsHorizontally =
-                        IsOverlappingPlatform(player, platform);
-
-                    if (crossedPlatformTop && overlapsHorizontally)
-                    {
-                        player.Y = platform.Y - player.Height;
-                        player.VelocityY = 0;
-                        player.IsOnGround = true;
-
-                        SetPlayerPlatform(player, platform);
-
-                        break;
-                    }
-                }
-            }
+            // Затем проверяем движущиеся платформы.
+            CheckMovingPlatformLanding(
+                player,
+                previousBottom,
+                oldVelocityY);
         }
 
         // Опасные жидкости.
@@ -303,6 +304,68 @@ public class GameEngine
         if (player.Y > worldBottom + player.Height)
             KillPlayer(player);
     }
+
+    // =========================
+    // ПРИЗЕМЛЕНИЕ НА ДВИЖУЩИЕСЯ ПЛАТФОРМЫ
+    // =========================
+
+    private void CheckMovingPlatformLanding(
+        Player player,
+        float previousBottom,
+        float oldVelocityY)
+    {
+        // Не приземляемся на платформы во время прыжка вверх.
+        if (oldVelocityY < 0)
+            return;
+
+        float currentBottom = player.Y + player.Height;
+
+        foreach (MovingPlatform platform in _map.MovingPlatforms)
+        {
+            float previousPlatformY = _previousPlatformY.TryGetValue(
+                platform,
+                out float savedY)
+                ? savedY
+                : platform.Y;
+
+            float platformDeltaY = platform.Y - previousPlatformY;
+
+            // Насколько персонаж приблизился к платформе
+            // относительно самой платформы.
+            float relativeMovement =
+                (currentBottom - previousBottom) - platformDeltaY;
+
+            bool crossedPlatformTop =
+                previousBottom <= previousPlatformY + 5f &&
+                currentBottom >= platform.Y - 2f;
+
+            bool overlapsHorizontally =
+                IsOverlappingPlatform(player, platform);
+
+            bool isMovingDownRelativeToPlatform =
+                relativeMovement >= -0.5f;
+
+            if (!crossedPlatformTop ||
+                !overlapsHorizontally ||
+                !isMovingDownRelativeToPlatform)
+            {
+                continue;
+            }
+
+            // Ставим персонажа точно на верх платформы.
+            player.Y = platform.Y - player.Height;
+            player.VelocityY = 0;
+            player.IsOnGround = true;
+
+            SetPlayerPlatform(player, platform);
+
+            return;
+        }
+    }
+
+    // =========================
+    // СТОЛКНОВЕНИЯ СО СТАТИЧНЫМИ БЛОКАМИ
+    // =========================
 
     private bool IsColliding(Player player)
     {
@@ -343,6 +406,10 @@ public class GameEngine
 
         return false;
     }
+
+    // =========================
+    // ОПАСНЫЕ ЖИДКОСТИ
+    // =========================
 
     private bool IsTouchingHazard(Player player)
     {
@@ -385,6 +452,10 @@ public class GameEngine
         return false;
     }
 
+    // =========================
+    // СМЕРТЬ И ВОЗРОЖДЕНИЕ
+    // =========================
+
     private void KillPlayer(Player player)
     {
         if (ReferenceEquals(player, FirePlayer))
@@ -424,6 +495,10 @@ public class GameEngine
         player.IsOnGround = true;
     }
 
+    // =========================
+    // СБОР КРИСТАЛЛОВ
+    // =========================
+
     private void CollectCrystals(Player player, CrystalType type)
     {
         const float pickupWidth = 48f;
@@ -460,6 +535,10 @@ public class GameEngine
                 WaterCrystalsCollected++;
         }
     }
+
+    // =========================
+    // ДОСТИЖЕНИЕ ДВЕРЕЙ
+    // =========================
 
     private void CheckDoors()
     {

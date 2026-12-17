@@ -48,50 +48,62 @@ public class GameMap
             case 1:
                 GenerateTemple();
                 break;
+
             case 2:
                 GenerateVolcano();
                 break;
+
             case 3:
                 GenerateSanctuary();
                 break;
         }
     }
 
+    // =========================
+    // УРОВЕНЬ 1
+    // =========================
+
     private void GenerateTemple()
     {
-        // Две небольшие ямы.
         AddPit(13, 3, TileType.Lava);
         AddPit(25, 3, TileType.Water);
 
-        // Низкие площадки, на которые легко запрыгнуть.
         AddPlatform(5, 11, 4);
         AddPlatform(18, 11, 4);
         AddPlatform(31, 11, 4);
 
-        // Небольшие верхние площадки.
         AddPlatform(8, 9, 3);
         AddPlatform(29, 9, 3);
     }
 
+    // =========================
+    // УРОВЕНЬ 2 — ВУЛКАН
+    // =========================
+
     private void GenerateVolcano()
     {
-        AddPit(5, 5, TileType.Lava);
-        AddPit(13, 5, TileType.Water);
-        AddPit(22, 5, TileType.Lava);
-        AddPit(31, 5, TileType.Water);
+        AddPit(9, 3, TileType.Lava);
+        AddPit(19, 3, TileType.Water);
+        AddPit(29, 3, TileType.Lava);
 
-        AddPlatform(0, 12, 4);
-        AddPlatform(36, 12, 3);
+        // Нижние платформы для дверей.
+        AddPlatform(0, 12, 8);
+        AddPlatform(32, 12, 8);
 
-        AddPlatform(10, 10, 3);
-        AddPlatform(20, 10, 3);
-        AddPlatform(30, 10, 3);
+        // Средний ярус.
+        AddPlatform(5, 10, 4);
+        AddPlatform(14, 10, 4);
+        AddPlatform(23, 10, 4);
+        AddPlatform(33, 10, 4);
 
-        AddPlatform(4, 7, 3);
-        AddPlatform(15, 6, 4);
-        AddPlatform(26, 7, 3);
-        AddPlatform(34, 6, 3);
+        // Верхний ярус.
+        AddPlatform(10, 9, 4);
+        AddPlatform(26, 9, 4);
     }
+
+    // =========================
+    // УРОВЕНЬ 3 — СВЯТИЛИЩЕ
+    // =========================
 
     private void GenerateSanctuary()
     {
@@ -113,6 +125,10 @@ public class GameMap
         AddPlatform(22, 5, 4);
         AddPlatform(32, 6, 3);
     }
+
+    // =========================
+    // ОБЩИЕ МЕТОДЫ КАРТЫ
+    // =========================
 
     private void AddPit(int startX, int length, TileType liquid)
     {
@@ -144,37 +160,40 @@ public class GameMap
 
             Tiles[row, x] = TileType.Stone;
 
-            if (row + 1 < Height && Tiles[row + 1, x] == TileType.Ground)
+            if (row + 1 < Height &&
+                Tiles[row + 1, x] == TileType.Ground)
+            {
                 Tiles[row + 1, x] = TileType.Empty;
+            }
         }
     }
 
-
-
+    // =========================
+    // КРИСТАЛЛЫ
+    // =========================
 
     private void GenerateCrystals()
     {
         switch (Level)
         {
             case 1:
-                // Огонь — правая половина уровня.
-                AddCrystal(19, 11, CrystalType.Fire); // Нижняя центральная
-                AddCrystal(32, 11, CrystalType.Fire); // Нижняя правая
-                AddCrystal(30, 9, CrystalType.Fire);  // Верхняя правая
+                AddCrystal(19, 11, CrystalType.Fire);
+                AddCrystal(32, 11, CrystalType.Fire);
+                AddCrystal(30, 9, CrystalType.Fire);
 
-                // Вода — левая половина уровня.
-                AddCrystal(6, 11, CrystalType.Water); // Нижняя левая
-                AddCrystal(9, 9, CrystalType.Water);  // Верхняя левая
-                AddCrystal(33, 9, CrystalType.Water); // Верхняя правая
+                AddCrystal(6, 11, CrystalType.Water);
+                AddCrystal(9, 9, CrystalType.Water);
+                AddCrystal(33, 9, CrystalType.Water);
                 break;
 
             case 2:
-                AddCrystal(2, 12, CrystalType.Fire);
-                AddCrystal(8, 9, CrystalType.Fire);
-                AddCrystal(17, 8, CrystalType.Fire);
-                AddCrystal(26, 9, CrystalType.Water);
-                AddCrystal(35, 8, CrystalType.Water);
-                AddCrystal(32, 10, CrystalType.Water);
+                AddCrystal(3, 12, CrystalType.Water);
+                AddCrystal(6, 10, CrystalType.Water);
+                AddCrystal(11, 9, CrystalType.Water);
+
+                AddCrystal(36, 12, CrystalType.Fire);
+                AddCrystal(35, 10, CrystalType.Fire);
+                AddCrystal(28, 9, CrystalType.Fire);
                 break;
 
             case 3:
@@ -182,6 +201,7 @@ public class GameMap
                 AddCrystal(10, 6, CrystalType.Fire);
                 AddCrystal(22, 5, CrystalType.Fire);
                 AddCrystal(19, 4, CrystalType.Fire);
+
                 AddCrystal(28, 7, CrystalType.Water);
                 AddCrystal(34, 6, CrystalType.Water);
                 AddCrystal(37, 12, CrystalType.Water);
@@ -198,9 +218,18 @@ public class GameMap
         Crystals.Add(new Crystal(x, y, type));
     }
 
+    // =========================
+    // ДВЕРИ
+    // =========================
+
     private void GenerateDoors()
     {
-        float doorY = 13 * TileSize - Door.Height;
+        float doorY;
+
+        if (Level == 2)
+            doorY = 12 * TileSize - Door.Height;
+        else
+            doorY = 13 * TileSize - Door.Height;
 
         Doors.Add(new Door(8, doorY, CrystalType.Water));
 
@@ -210,33 +239,39 @@ public class GameMap
             CrystalType.Fire));
     }
 
+    // =========================
+    // ДВИЖУЩИЕСЯ ПЛАТФОРМЫ
+    // =========================
+
     private void GenerateMovingPlatforms()
     {
         switch (Level)
         {
             case 1:
-                // На первом уровне движущиеся платформы не нужны.
+                // На первом уровне движущихся платформ нет.
                 break;
 
             case 2:
-                MovingPlatforms.Add(new MovingPlatform(
-                    4 * TileSize, 10 * TileSize,
-                    12 * TileSize, 2.5f * TileSize, 60f));
+                // Оставлены две платформы.
+                // Самая левая платформа удалена.
 
                 MovingPlatforms.Add(new MovingPlatform(
-                    13 * TileSize, 20 * TileSize,
-                    12 * TileSize, 2.5f * TileSize, 65f));
+                    18 * TileSize,
+                    21 * TileSize,
+                    11 * TileSize,
+                    2 * TileSize,
+                    45f));
 
                 MovingPlatforms.Add(new MovingPlatform(
-                    23 * TileSize, 30 * TileSize,
-                    12 * TileSize, 2.5f * TileSize, 60f));
-
-                MovingPlatforms.Add(new MovingPlatform(
-                    12 * TileSize, 18 * TileSize,
-                    8 * TileSize, 2 * TileSize, 50f));
+                    28 * TileSize,
+                    31 * TileSize,
+                    11 * TileSize,
+                    2 * TileSize,
+                    50f));
                 break;
 
             case 3:
+                // Нижний ярус движущихся платформ.
                 MovingPlatforms.Add(new MovingPlatform(
                     3 * TileSize, 8 * TileSize,
                     12 * TileSize, 2 * TileSize, 70f));
@@ -253,12 +288,30 @@ public class GameMap
                     28 * TileSize, 34 * TileSize,
                     12 * TileSize, 2 * TileSize, 75f));
 
+                // Средняя платформа.
                 MovingPlatforms.Add(new MovingPlatform(
                     15 * TileSize, 22 * TileSize,
                     7 * TileSize, 2 * TileSize, 55f));
+
+                // Дополнительные верхние платформы.
+                MovingPlatforms.Add(new MovingPlatform(
+                    6 * TileSize, 9 * TileSize,
+                    8 * TileSize, 2 * TileSize, 45f));
+
+                MovingPlatforms.Add(new MovingPlatform(
+                    16 * TileSize, 19 * TileSize,
+                    8 * TileSize, 2 * TileSize, 50f));
+
+                MovingPlatforms.Add(new MovingPlatform(
+                    26 * TileSize, 29 * TileSize,
+                    8 * TileSize, 2 * TileSize, 45f));
                 break;
         }
     }
+
+    // =========================
+    // ТОЧКИ ПОЯВЛЕНИЯ
+    // =========================
 
     private void GenerateSpawnPoints()
     {
