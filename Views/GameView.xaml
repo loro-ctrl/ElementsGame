@@ -4,6 +4,8 @@
         Title="Elements: Two Souls"
         Width="1000"
         Height="650"
+        MinWidth="850"
+        MinHeight="550"
         WindowStartupLocation="CenterScreen"
         Background="#171923">
 
@@ -14,6 +16,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
         <Border Grid.Row="0"
                 Background="#222735"
                 Padding="15">
@@ -44,6 +47,7 @@
             </Grid>
         </Border>
 
+        <!-- ИГРОВАЯ ОБЛАСТЬ -->
         <Border Grid.Row="1"
                 Margin="20"
                 Background="#252B38"
@@ -53,8 +57,10 @@
 
             <Grid ClipToBounds="True">
 
+                <!-- ВЕСЬ УРОВЕНЬ ВИДЕН ЦЕЛИКОМ -->
                 <Viewbox Stretch="Uniform">
-                    <Grid Width="800"
+
+                    <Grid Width="1280"
                           Height="480"
                           ClipToBounds="True">
 
@@ -63,7 +69,7 @@
                                Stretch="Fill"
                                RenderOptions.BitmapScalingMode="NearestNeighbor"/>
 
-                        <!-- ТОНИРОВКА НА ВЕСЬ ЭКРАН -->
+                        <!-- ТОНИРОВКА -->
                         <Rectangle x:Name="AtmosphereOverlay"
                                    IsHitTestVisible="False"/>
 
@@ -71,13 +77,16 @@
                         <Canvas x:Name="WorldCanvas"
                                 Width="1280"
                                 Height="480"
-                                ClipToBounds="True"
-                                RenderTransformOrigin="0,0"/>
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                ClipToBounds="True"/>
 
-                        <!-- ИНТЕРФЕЙС ИГРЫ -->
+                        <!-- ИНТЕРФЕЙС -->
                         <Canvas x:Name="HudCanvas"
                                 Width="800"
                                 Height="480"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
                                 IsHitTestVisible="False"/>
 
                     </Grid>
@@ -285,6 +294,7 @@
             </Grid>
         </Border>
 
+        <!-- НИЖНЯЯ ПАНЕЛЬ -->
         <Border Grid.Row="2"
                 Background="#222735"
                 Padding="12">
@@ -294,5 +304,6 @@
                        FontSize="14"
                        HorizontalAlignment="Center"/>
         </Border>
+
     </Grid>
 </Window>

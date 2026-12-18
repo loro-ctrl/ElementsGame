@@ -50,17 +50,14 @@ public class PlayerRenderer
     private readonly ImageSource _platformMid;
     private readonly ImageSource _platformRight;
 
-    // Исходный размер кадра персонажа.
     private const double SourceWidth = 288;
     private const double SourceHeight = 128;
 
-    // Область видимого персонажа в исходном кадре.
     private const double VisibleLeft = 100;
     private const double VisibleTop = 83;
     private const double VisibleWidth = 60;
     private const double VisibleHeight = 44;
 
-    // Видимая высота персонажа будет равна 32 пикселям.
     private const double CharacterHeight = 32;
     private const double SpriteScale = CharacterHeight / VisibleHeight;
 
@@ -76,6 +73,9 @@ public class PlayerRenderer
     private const int MaxLives = 3;
     private const double HeartSize = 20;
     private const double HeartSpacing = 23;
+
+    // Сдвиг всего HUD влево.
+    private const double HudOffsetX = 240;
 
     private double _animationTime;
 
@@ -170,13 +170,13 @@ public class PlayerRenderer
         hudCanvas.Children.Add(_statusText);
         hudCanvas.Children.Add(_completionText);
 
-        Canvas.SetLeft(_fireCounter, 15);
+        Canvas.SetLeft(_fireCounter, 15 - HudOffsetX);
         Canvas.SetTop(_fireCounter, 10);
 
-        Canvas.SetLeft(_waterCounter, 15);
+        Canvas.SetLeft(_waterCounter, 15 - HudOffsetX);
         Canvas.SetTop(_waterCounter, 35);
 
-        Canvas.SetLeft(_statusText, 15);
+        Canvas.SetLeft(_statusText, 15 - HudOffsetX);
         Canvas.SetTop(_statusText, 65);
 
         Canvas.SetLeft(_completionText, 250);
@@ -200,10 +200,16 @@ public class PlayerRenderer
             hudCanvas.Children.Add(fireHeart);
             hudCanvas.Children.Add(waterHeart);
 
-            Canvas.SetLeft(fireHeart, 150 + i * HeartSpacing);
+            Canvas.SetLeft(
+                fireHeart,
+                150 + i * HeartSpacing - HudOffsetX);
+
             Canvas.SetTop(fireHeart, 8);
 
-            Canvas.SetLeft(waterHeart, 150 + i * HeartSpacing);
+            Canvas.SetLeft(
+                waterHeart,
+                150 + i * HeartSpacing - HudOffsetX);
+
             Canvas.SetTop(waterHeart, 33);
         }
 
@@ -435,7 +441,6 @@ public class PlayerRenderer
             player.VelocityX < -1 ? -1 : 1,
             1);
 
-        // Центрируем видимую часть спрайта над физической моделью
         double visibleCenterX =
             (VisibleLeft + VisibleWidth / 2) * SpriteScale;
 

@@ -21,24 +21,15 @@ public partial class GameView : Window
     private readonly HashSet<Key> _pressedKeys = new();
     private readonly Stopwatch _stopwatch = new();
 
-    private readonly ScaleTransform _cameraScale = new(1, 1);
-    private readonly TranslateTransform _cameraTransform = new();
-
     private readonly int _level;
     private readonly MainWindow? _menuWindow;
-
-    private const double ViewportWidth = 800;
-    private const double ViewportHeight = 480;
 
     private bool _renderingStarted;
     private bool _victoryShown;
     private bool _gameOverShown;
     private bool _paused;
 
-    // Флаг перехода между игровыми окнами.
     private bool _isChangingWindow;
-
-    // Защита от повторного закрытия.
     private bool _isClosing;
 
     public GameView() : this(1, null)
@@ -64,15 +55,11 @@ public partial class GameView : Window
 
         _gameMap = new GameMap(_level);
 
-        WorldCanvas.Width = _gameMap.Width * GameMap.TileSize;
-        WorldCanvas.Height = _gameMap.Height * GameMap.TileSize;
+        WorldCanvas.Width =
+            _gameMap.Width * GameMap.TileSize;
 
-        TransformGroup cameraGroup = new();
-
-        cameraGroup.Children.Add(_cameraScale);
-        cameraGroup.Children.Add(_cameraTransform);
-
-        WorldCanvas.RenderTransform = cameraGroup;
+        WorldCanvas.Height =
+            _gameMap.Height * GameMap.TileSize;
 
         _mapRenderer = new MapRenderer(WorldCanvas);
         _mapRenderer.Draw(_gameMap);
@@ -85,7 +72,6 @@ public partial class GameView : Window
             _gameMap);
 
         UpdateVisuals();
-        UpdateCamera(1);
 
         PreviewKeyDown += OnKeyDown;
         PreviewKeyUp += OnKeyUp;
@@ -164,7 +150,6 @@ public partial class GameView : Window
 
         _gameEngine.Update(_pressedKeys, deltaTime);
 
-        UpdateCamera(deltaTime);
         UpdateVisuals();
 
         if (_gameEngine.GameCompleted && !_victoryShown)
@@ -172,68 +157,6 @@ public partial class GameView : Window
 
         if (_gameEngine.GameOver && !_gameOverShown)
             ShowGameOverScreen();
-    }
-
-    // КАМЕРА
-
-    private void UpdateCamera(float deltaTime)
-    {
-        double worldWidth = _gameMap.Width * GameMap.TileSize;
-        double worldHeight = _gameMap.Height * GameMap.TileSize;
-
-        double fireCenter = _gameEngine.FirePlayer.X + 12;
-        double waterCenter = _gameEngine.WaterPlayer.X + 12;
-
-        double playersCenter = (fireCenter + waterCenter) / 2.0;
-        double playersDistance = Math.Abs(waterCenter - fireCenter);
-
-        double requiredWidth = playersDistance + 180;
-
-        double desiredScale = Math.Min(
-            1.0,
-            ViewportWidth / requiredWidth);
-
-        desiredScale = Math.Max(0.5, desiredScale);
-
-        double smoothing = Math.Min(1, deltaTime * 5);
-
-        _cameraScale.ScaleX +=
-            (desiredScale - _cameraScale.ScaleX) * smoothing;
-
-        _cameraScale.ScaleY +=
-            (desiredScale - _cameraScale.ScaleY) * smoothing;
-
-        double scaledWorldWidth =
-            worldWidth * _cameraScale.ScaleX;
-
-        double scaledWorldHeight =
-            worldHeight * _cameraScale.ScaleY;
-
-        double desiredX =
-            ViewportWidth / 2.0 -
-            playersCenter * _cameraScale.ScaleX;
-
-        if (scaledWorldWidth <= ViewportWidth)
-        {
-            desiredX =
-                (ViewportWidth - scaledWorldWidth) / 2.0;
-        }
-        else
-        {
-            desiredX = Math.Clamp(
-                desiredX,
-                ViewportWidth - scaledWorldWidth,
-                0);
-        }
-
-        double desiredY =
-            (ViewportHeight - scaledWorldHeight) / 2.0;
-
-        _cameraTransform.X +=
-            (desiredX - _cameraTransform.X) * smoothing;
-
-        _cameraTransform.Y +=
-            (desiredY - _cameraTransform.Y) * smoothing;
     }
 
     // ОБНОВЛЕНИЕ ГРАФИКИ
@@ -456,20 +379,16 @@ public partial class GameView : Window
 
         _isClosing = true;
 
-        // Останавливаем игровой цикл.
         if (_renderingStarted)
         {
             CompositionTarget.Rendering -= OnRendering;
             _renderingStarted = false;
         }
 
-        // Останавливаем секундомер.
         _stopwatch.Stop();
 
-        // Освобождаем удерживаемые клавиши.
         _pressedKeys.Clear();
 
-        // Если окно закрыли крестиком, завершаем приложение полностью
         if (!_isChangingWindow)
         {
             Application.Current.Shutdown();
