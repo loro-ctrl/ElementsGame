@@ -435,7 +435,7 @@ public class PlayerRenderer
             player.VelocityX < -1 ? -1 : 1,
             1);
 
-        // Центрируем видимую часть спрайта над физической моделью.
+        // Центрируем видимую часть спрайта над физической моделью
         double visibleCenterX =
             (VisibleLeft + VisibleWidth / 2) * SpriteScale;
 
@@ -448,7 +448,7 @@ public class PlayerRenderer
 
         Canvas.SetTop(
             image,
-            player.Y + player.Height - visibleBottomY);
+            player.Y + player.Height - visibleBottomY + 3);
     }
 
     private void UpdateCrystals(

@@ -35,6 +35,12 @@ public partial class GameView : Window
     private bool _gameOverShown;
     private bool _paused;
 
+    // Флаг перехода между игровыми окнами.
+    private bool _isChangingWindow;
+
+    // Защита от повторного закрытия.
+    private bool _isClosing;
+
     public GameView() : this(1, null)
     {
     }
@@ -128,8 +134,13 @@ public partial class GameView : Window
         AtmosphereOverlay.Fill = atmosphereBrush;
     }
 
+    // ЗАПУСК ИГРОВОГО ЦИКЛА
+
     private void OnWindowLoaded(object sender, RoutedEventArgs e)
     {
+        if (_isClosing || _renderingStarted)
+            return;
+
         Focus();
 
         _stopwatch.Restart();
@@ -140,6 +151,9 @@ public partial class GameView : Window
 
     private void OnRendering(object? sender, EventArgs e)
     {
+        if (_isClosing)
+            return;
+
         double elapsed = _stopwatch.Elapsed.TotalSeconds;
         _stopwatch.Restart();
 
@@ -159,6 +173,8 @@ public partial class GameView : Window
         if (_gameEngine.GameOver && !_gameOverShown)
             ShowGameOverScreen();
     }
+
+    // КАМЕРА
 
     private void UpdateCamera(float deltaTime)
     {
@@ -220,6 +236,8 @@ public partial class GameView : Window
             (desiredY - _cameraTransform.Y) * smoothing;
     }
 
+    // ОБНОВЛЕНИЕ ГРАФИКИ
+
     private void UpdateVisuals()
     {
         _playerRenderer.Update(
@@ -240,7 +258,7 @@ public partial class GameView : Window
 
     private void TogglePause()
     {
-        if (_victoryShown || _gameOverShown)
+        if (_victoryShown || _gameOverShown || _isClosing)
             return;
 
         _paused = !_paused;
@@ -364,6 +382,10 @@ public partial class GameView : Window
 
     private void ReturnToMenu()
     {
+        if (_isClosing)
+            return;
+
+        _isChangingWindow = true;
         _pressedKeys.Clear();
 
         if (_menuWindow != null)
@@ -384,6 +406,13 @@ public partial class GameView : Window
 
     private void OpenLevel(int level)
     {
+        if (_isClosing)
+            return;
+
+        _isChangingWindow = true;
+
+        _pressedKeys.Clear();
+
         GameView newWindow = new GameView(level, _menuWindow);
 
         newWindow.Show();
@@ -395,6 +424,9 @@ public partial class GameView : Window
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
+        if (_isClosing)
+            return;
+
         if (e.Key == Key.Escape)
         {
             if (!_victoryShown && !_gameOverShown)
@@ -415,15 +447,32 @@ public partial class GameView : Window
         _pressedKeys.Remove(e.Key);
     }
 
-    // ЗАКРЫТИЕ ОКНА
+    // ЗАКРЫТИЕ ОКНА И ОСВОБОЖДЕНИЕ РЕСУРСОВ
+
     private void OnWindowClosed(object? sender, EventArgs e)
     {
+        if (_isClosing)
+            return;
+
+        _isClosing = true;
+
+        // Останавливаем игровой цикл.
         if (_renderingStarted)
         {
             CompositionTarget.Rendering -= OnRendering;
             _renderingStarted = false;
         }
 
+        // Останавливаем секундомер.
         _stopwatch.Stop();
+
+        // Освобождаем удерживаемые клавиши.
+        _pressedKeys.Clear();
+
+        // Если окно закрыли крестиком, завершаем приложение полностью
+        if (!_isChangingWindow)
+        {
+            Application.Current.Shutdown();
+        }
     }
 }
