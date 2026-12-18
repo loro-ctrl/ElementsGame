@@ -50,12 +50,29 @@ public class PlayerRenderer
     private readonly ImageSource _platformMid;
     private readonly ImageSource _platformRight;
 
-    private const double SpriteWidth = 300;
-    private const double SpriteHeight = 300;
+    // Исходный размер кадра персонажа.
+    private const double SourceWidth = 288;
+    private const double SourceHeight = 128;
+
+    // Область видимого персонажа в исходном кадре.
+    private const double VisibleLeft = 100;
+    private const double VisibleTop = 83;
+    private const double VisibleWidth = 60;
+    private const double VisibleHeight = 44;
+
+    // Видимая высота персонажа будет равна 32 пикселям.
+    private const double CharacterHeight = 32;
+    private const double SpriteScale = CharacterHeight / VisibleHeight;
+
+    private const double SpriteWidth = SourceWidth * SpriteScale;
+    private const double SpriteHeight = SourceHeight * SpriteScale;
+
     private const double CrystalWidth = 32;
     private const double CrystalHeight = 32;
+
     private const double DoorVisualWidth = 48;
     private const double DoorVisualHeight = 64;
+
     private const int MaxLives = 3;
     private const double HeartSize = 20;
     private const double HeartSpacing = 23;
@@ -106,7 +123,6 @@ public class PlayerRenderer
         _heartImage =
             SpriteLoader.Load("collectibles/heart.png");
 
-        // Возвращаем металлические спрайты движущихся платформ.
         _platformLeft =
             SpriteLoader.Load("moving_platform/metal_left.png");
 
@@ -419,13 +435,20 @@ public class PlayerRenderer
             player.VelocityX < -1 ? -1 : 1,
             1);
 
+        // Центрируем видимую часть спрайта над физической моделью.
+        double visibleCenterX =
+            (VisibleLeft + VisibleWidth / 2) * SpriteScale;
+
+        double visibleBottomY =
+            (VisibleTop + VisibleHeight) * SpriteScale;
+
         Canvas.SetLeft(
             image,
-            player.X - (SpriteWidth - 24) / 2);
+            player.X + player.Width / 2 - visibleCenterX);
 
         Canvas.SetTop(
             image,
-            player.Y - (SpriteHeight - 28) + 80);
+            player.Y + player.Height - visibleBottomY);
     }
 
     private void UpdateCrystals(
