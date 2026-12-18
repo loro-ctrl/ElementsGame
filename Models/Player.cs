@@ -12,7 +12,7 @@ public class Player
     public float VelocityY { get; set; }
 
     // Ширина физического хитбокса
-    public float Width { get; } = 20;
+    public float Width { get; } = 15;
 
     // Высота физического хитбокса
     public float Height { get; } = 32;

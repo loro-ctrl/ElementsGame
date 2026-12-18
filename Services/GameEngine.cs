@@ -653,25 +653,32 @@ public class GameEngine
 
     private bool IsTouchingHazard(Player player)
     {
+        const float hazardPaddingBottom = 2f;
+
+        float hazardLeft = player.X;
+        float hazardRight = player.X + player.Width;
+
+        float hazardTop = player.Y;
+        float hazardBottom =
+            player.Y + player.Height + hazardPaddingBottom;
+
         int startX = Math.Max(
             0,
-            (int)Math.Floor(player.X / GameMap.TileSize));
+            (int)Math.Floor(hazardLeft / GameMap.TileSize));
 
         int endX = Math.Min(
             _map.Width - 1,
             (int)Math.Floor(
-                (player.X + player.Width - Epsilon) /
-                GameMap.TileSize));
+                (hazardRight - Epsilon) / GameMap.TileSize));
 
         int startY = Math.Max(
             0,
-            (int)Math.Floor(player.Y / GameMap.TileSize));
+            (int)Math.Floor(hazardTop / GameMap.TileSize));
 
         int endY = Math.Min(
             _map.Height - 1,
             (int)Math.Floor(
-                (player.Y + player.Height - Epsilon) /
-                GameMap.TileSize));
+                (hazardBottom - Epsilon) / GameMap.TileSize));
 
         bool isFirePlayer =
             ReferenceEquals(player, FirePlayer);
