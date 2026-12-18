@@ -10,7 +10,7 @@ public class Player
     public float VelocityY { get; set; }
 
     public float Width { get; } = 24;
-    public float Height { get; } = 32;
+    public float Height { get; } = 28;
 
     public bool IsOnGround { get; set; }
 
