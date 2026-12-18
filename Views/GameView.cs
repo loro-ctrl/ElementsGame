@@ -76,6 +76,9 @@ public partial class GameView : Window
         PreviewKeyDown += OnKeyDown;
         PreviewKeyUp += OnKeyUp;
 
+        Activated += OnWindowActivated;
+        Deactivated += OnWindowDeactivated;
+
         Loaded += OnWindowLoaded;
         Closed += OnWindowClosed;
     }
@@ -120,6 +123,18 @@ public partial class GameView : Window
         AtmosphereOverlay.Fill = atmosphereBrush;
     }
 
+    // ФОКУС ОКНА
+
+    private void SetGameFocus()
+    {
+        if (_isClosing || _paused)
+            return;
+
+        Activate();
+        RootGrid.Focus();
+        Keyboard.Focus(RootGrid);
+    }
+
     // ЗАПУСК ИГРОВОГО ЦИКЛА
 
     private void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -127,12 +142,29 @@ public partial class GameView : Window
         if (_isClosing || _renderingStarted)
             return;
 
-        Focus();
+        SetGameFocus();
 
         _stopwatch.Restart();
 
         CompositionTarget.Rendering += OnRendering;
         _renderingStarted = true;
+    }
+
+    private void OnWindowActivated(object? sender, EventArgs e)
+    {
+        if (_isClosing)
+            return;
+
+        if (!_paused)
+            SetGameFocus();
+
+        _pressedKeys.Clear();
+        _stopwatch.Restart();
+    }
+
+    private void OnWindowDeactivated(object? sender, EventArgs e)
+    {
+        _pressedKeys.Clear();
     }
 
     private void OnRendering(object? sender, EventArgs e)
@@ -195,7 +227,7 @@ public partial class GameView : Window
         if (!_paused)
         {
             _stopwatch.Restart();
-            Focus();
+            SetGameFocus();
         }
     }
 
@@ -350,7 +382,11 @@ public partial class GameView : Window
         if (_isClosing)
             return;
 
-        if (e.Key == Key.Escape)
+        Key key = e.Key == Key.System
+            ? e.SystemKey
+            : e.Key;
+
+        if (key == Key.Escape)
         {
             if (!_victoryShown && !_gameOverShown)
                 TogglePause();
@@ -362,15 +398,19 @@ public partial class GameView : Window
         if (_victoryShown || _gameOverShown || _paused)
             return;
 
-        _pressedKeys.Add(e.Key);
+        _pressedKeys.Add(key);
     }
 
     private void OnKeyUp(object sender, KeyEventArgs e)
     {
-        _pressedKeys.Remove(e.Key);
+        Key key = e.Key == Key.System
+            ? e.SystemKey
+            : e.Key;
+
+        _pressedKeys.Remove(key);
     }
 
-    // ЗАКРЫТИЕ ОКНА И ОСВОБОЖДЕНИЕ РЕСУРСОВ
+    // ЗАКРЫТИЕ ОКНА
 
     private void OnWindowClosed(object? sender, EventArgs e)
     {
@@ -389,9 +429,10 @@ public partial class GameView : Window
 
         _pressedKeys.Clear();
 
+        Activated -= OnWindowActivated;
+        Deactivated -= OnWindowDeactivated;
+
         if (!_isChangingWindow)
-        {
             Application.Current.Shutdown();
-        }
     }
 }

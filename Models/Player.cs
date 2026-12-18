@@ -1,4 +1,6 @@
 ﻿
+using System.Windows.Input;
+
 namespace ElementsGame.Models;
 
 public class Player
@@ -9,21 +11,24 @@ public class Player
     public float VelocityX { get; set; }
     public float VelocityY { get; set; }
 
-    public float Width { get; } = 24;
-    public float Height { get; } = 28;
+    // Ширина физического хитбокса
+    public float Width { get; } = 20;
+
+    // Высота физического хитбокса
+    public float Height { get; } = 32;
 
     public bool IsOnGround { get; set; }
 
-    public System.Windows.Input.Key LeftKey { get; }
-    public System.Windows.Input.Key RightKey { get; }
-    public System.Windows.Input.Key JumpKey { get; }
+    public Key LeftKey { get; }
+    public Key RightKey { get; }
+    public Key JumpKey { get; }
 
     public Player(
         float x,
         float y,
-        System.Windows.Input.Key leftKey,
-        System.Windows.Input.Key rightKey,
-        System.Windows.Input.Key jumpKey)
+        Key leftKey,
+        Key rightKey,
+        Key jumpKey)
     {
         X = x;
         Y = y;

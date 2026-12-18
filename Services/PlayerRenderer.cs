@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Shapes;
 using ElementsGame.Models;
 
 namespace ElementsGame.Services;
@@ -13,6 +14,9 @@ public class PlayerRenderer
 {
     private readonly Image _fireShape;
     private readonly Image _waterShape;
+
+    private readonly Rectangle _fireHitbox;
+    private readonly Rectangle _waterHitbox;
 
     private readonly ImageSource[] _fireIdle;
     private readonly ImageSource[] _fireRun;
@@ -74,7 +78,6 @@ public class PlayerRenderer
     private const double HeartSize = 20;
     private const double HeartSpacing = 23;
 
-    // Сдвиг всего HUD влево.
     private const double HudOffsetX = 240;
 
     private double _animationTime;
@@ -135,6 +138,16 @@ public class PlayerRenderer
         _fireShape = CreateSprite(SpriteWidth, SpriteHeight);
         _waterShape = CreateSprite(SpriteWidth, SpriteHeight);
 
+        // ФИЗИЧЕСКИЕ ХИТБОКСЫ
+
+        _fireHitbox = CreateHitbox(
+            Brushes.Transparent,
+            Brushes.Red);
+
+        _waterHitbox = CreateHitbox(
+            Brushes.Transparent,
+            Brushes.DeepSkyBlue);
+
         _fireCounter = new TextBlock
         {
             FontSize = 16,
@@ -182,7 +195,8 @@ public class PlayerRenderer
         Canvas.SetLeft(_completionText, 250);
         Canvas.SetTop(_completionText, 200);
 
-        // Сердца жизней.
+        // СЕРДЦА ЖИЗНЕЙ
+
         for (int i = 0; i < MaxLives; i++)
         {
             Image fireHeart = CreateSprite(HeartSize, HeartSize);
@@ -213,7 +227,8 @@ public class PlayerRenderer
             Canvas.SetTop(waterHeart, 33);
         }
 
-        // Двери.
+        // ДВЕРИ
+
         foreach (Door door in map.Doors)
         {
             Image doorShape =
@@ -250,7 +265,8 @@ public class PlayerRenderer
             Panel.SetZIndex(icon, 15);
         }
 
-        // Кристаллы.
+        // КРИСТАЛЛЫ
+
         foreach (Crystal crystal in map.Crystals)
         {
             Image crystalShape =
@@ -260,7 +276,8 @@ public class PlayerRenderer
             worldCanvas.Children.Add(crystalShape);
         }
 
-        // Движущиеся металлические платформы.
+        // ДВИЖУЩИЕСЯ ПЛАТФОРМЫ
+
         foreach (MovingPlatform platform in map.MovingPlatforms)
         {
             int tileCount = Math.Max(
@@ -294,18 +311,42 @@ public class PlayerRenderer
             }
         }
 
-        // Персонажи.
+        // ПЕРСОНАЖИ
+
         worldCanvas.Children.Add(_fireShape);
         worldCanvas.Children.Add(_waterShape);
 
         Panel.SetZIndex(_fireShape, 10);
         Panel.SetZIndex(_waterShape, 10);
 
-        // HUD поверх игрового мира.
+        // ХИТБОКСЫ ПОВЕРХ ПЕРСОНАЖЕЙ
+
+        worldCanvas.Children.Add(_fireHitbox);
+        worldCanvas.Children.Add(_waterHitbox);
+
+        Panel.SetZIndex(_fireHitbox, 30);
+        Panel.SetZIndex(_waterHitbox, 30);
+
+        // HUD ПОВЕРХ ИГРОВОГО МИРА
+
         Panel.SetZIndex(_fireCounter, 20);
         Panel.SetZIndex(_waterCounter, 20);
         Panel.SetZIndex(_statusText, 20);
         Panel.SetZIndex(_completionText, 20);
+    }
+
+    private static Rectangle CreateHitbox(
+        Brush fill,
+        Brush stroke)
+    {
+        return new Rectangle
+        {
+            Fill = fill,
+            Stroke = stroke,
+            StrokeThickness = 1.5,
+            IsHitTestVisible = false,
+            SnapsToDevicePixels = true
+        };
     }
 
     private static ImageSource[] LoadFrames(
@@ -360,6 +401,7 @@ public class PlayerRenderer
 
         UpdatePlayer(
             _fireShape,
+            _fireHitbox,
             firePlayer,
             _fireIdle,
             _fireRun,
@@ -368,6 +410,7 @@ public class PlayerRenderer
 
         UpdatePlayer(
             _waterShape,
+            _waterHitbox,
             waterPlayer,
             _waterIdle,
             _waterRun,
@@ -407,6 +450,7 @@ public class PlayerRenderer
 
     private void UpdatePlayer(
         Image image,
+        Rectangle hitbox,
         Player player,
         ImageSource[] idle,
         ImageSource[] run,
@@ -453,7 +497,16 @@ public class PlayerRenderer
 
         Canvas.SetTop(
             image,
-            player.Y + player.Height - visibleBottomY + 3);
+            player.Y + player.Height - visibleBottomY);
+
+        // ОТОБРАЖЕНИЕ НАСТОЯЩЕГО ФИЗИЧЕСКОГО ХИТБОКСА
+
+/*      hitbox.Width = player.Width;
+        hitbox.Height = player.Height;
+
+        Canvas.SetLeft(hitbox, player.X);
+        Canvas.SetTop(hitbox, player.Y);
+*/    
     }
 
     private void UpdateCrystals(

@@ -51,6 +51,7 @@ public class GameEngine
     private const float MaxFallSpeed = 650f;
 
     private const float FixedDeltaTime = 1f / 120f;
+    private const float Epsilon = 0.01f;
 
     public GameEngine(GameMap map)
     {
@@ -90,9 +91,7 @@ public class GameEngine
             1,
             (int)Math.Ceiling(deltaTime / FixedDeltaTime));
 
-        float stepTime = steps > 0
-            ? deltaTime / steps
-            : 0f;
+        float stepTime = deltaTime / steps;
 
         for (int i = 0; i < steps; i++)
         {
@@ -144,7 +143,7 @@ public class GameEngine
         CheckDoors();
     }
 
-    // ДВИЖЕНИЕ ПЛАТФОРМ
+    // ДВИЖУЩИЕСЯ ПЛАТФОРМЫ
 
     private void UpdateMovingPlatforms(float deltaTime)
     {
@@ -184,8 +183,6 @@ public class GameEngine
             _map.Width * GameMap.TileSize - player.Width);
     }
 
-    // СВЯЗЬ ПЕРСОНАЖЕЙ С ПЛАТФОРМАМИ
-
     private MovingPlatform? GetPlayerPlatform(Player player)
     {
         return ReferenceEquals(player, FirePlayer)
@@ -203,14 +200,128 @@ public class GameEngine
             _waterPlatform = platform;
     }
 
+    // ГЕОМЕТРИЯ СТОЛКНОВЕНИЙ
+
+    private bool OverlapsHorizontally(
+        float left,
+        float right,
+        float otherLeft,
+        float otherRight)
+    {
+        return right > otherLeft + Epsilon &&
+               left < otherRight - Epsilon;
+    }
+
+    private bool IsSolidTile(int x, int y)
+    {
+        if (x < 0 || x >= _map.Width ||
+            y < 0 || y >= _map.Height)
+        {
+            return false;
+        }
+
+        TileType tile = _map.Tiles[y, x];
+
+        return tile == TileType.Ground ||
+               tile == TileType.Stone ||
+               tile == TileType.PitFloor;
+    }
+
+    private bool IsSolidAt(
+        float left,
+        float right,
+        float top,
+        float bottom)
+    {
+        int startX = Math.Max(
+            0,
+            (int)Math.Floor((left + Epsilon) / GameMap.TileSize));
+
+        int endX = Math.Min(
+            _map.Width - 1,
+            (int)Math.Floor((right - Epsilon) / GameMap.TileSize));
+
+        int startY = Math.Max(
+            0,
+            (int)Math.Floor((top + Epsilon) / GameMap.TileSize));
+
+        int endY = Math.Min(
+            _map.Height - 1,
+            (int)Math.Floor((bottom - Epsilon) / GameMap.TileSize));
+
+        for (int y = startY; y <= endY; y++)
+        {
+            for (int x = startX; x <= endX; x++)
+            {
+                if (IsSolidTile(x, y))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    // ПРОВЕРКА ОПОРЫ НА СТАТИЧНОЙ ПЛАТФОРМЕ
+
+    private bool HasStaticSupport(Player player)
+    {
+        float bottom = player.Y + player.Height;
+
+        int tileY = (int)Math.Floor(
+            (bottom + 1f) / GameMap.TileSize);
+
+        // Две опорные точки под ногами.
+        // Персонаж теряет опору, когда одна из них
+        // перестаёт находиться над твёрдой поверхностью.
+
+        float leftFoot = player.X + player.Width * 0.2f;
+        float rightFoot = player.X + player.Width * 0.8f;
+
+        int leftTileX = (int)Math.Floor(
+            leftFoot / GameMap.TileSize);
+
+        int rightTileX = (int)Math.Floor(
+            rightFoot / GameMap.TileSize);
+
+        return IsSolidTile(leftTileX, tileY) &&
+               IsSolidTile(rightTileX, tileY);
+    }
+
+    // ПРОВЕРКА ОПОРЫ НА ДВИЖУЩЕЙСЯ ПЛАТФОРМЕ
+
+    private bool HasMovingPlatformSupport(
+        Player player,
+        MovingPlatform platform)
+    {
+        float bottom = player.Y + player.Height;
+
+        if (Math.Abs(bottom - platform.Y) >= 2f)
+            return false;
+
+        float leftFoot = player.X + player.Width * 0.2f;
+        float rightFoot = player.X + player.Width * 0.8f;
+
+        float platformLeft = platform.X;
+        float platformRight = platform.X + platform.Width;
+
+        return leftFoot >= platformLeft - Epsilon &&
+               leftFoot <= platformRight + Epsilon &&
+               rightFoot >= platformLeft - Epsilon &&
+               rightFoot <= platformRight + Epsilon;
+    }
+
     private bool IsOverlappingPlatform(
         Player player,
         MovingPlatform platform)
     {
-        return
-            player.X + player.Width > platform.X + 2f &&
-            player.X < platform.X + platform.Width - 2f;
+        return OverlapsHorizontally(
+            player.X,
+            player.X + player.Width,
+            platform.X,
+            platform.X + platform.Width);
     }
+
+    // ФИЗИКА ПЕРСОНАЖА
 
     private void UpdatePlayer(
         Player player,
@@ -221,7 +332,8 @@ public class GameEngine
         MovingPlatform? currentPlatform =
             GetPlayerPlatform(player);
 
-        // Прыжок отсоединяет игрока от платформы.
+        // ПРЫЖОК
+
         if (jumpPressed && player.IsOnGround)
         {
             player.VelocityY = JumpForce;
@@ -231,8 +343,9 @@ public class GameEngine
             currentPlatform = null;
         }
 
-        // Горизонтальное движение.
-        float direction = 0;
+        // ГОРИЗОНТАЛЬНОЕ ДВИЖЕНИЕ
+
+        float direction = 0f;
 
         if (pressedKeys.Contains(player.LeftKey))
             direction--;
@@ -242,60 +355,71 @@ public class GameEngine
 
         player.VelocityX = direction * MoveSpeed;
 
-        float previousX = player.X;
+        float nextX = player.X + player.VelocityX * deltaTime;
 
-        player.X += player.VelocityX * deltaTime;
-
-        player.X = Math.Clamp(
-            player.X,
+        nextX = Math.Clamp(
+            nextX,
             0,
             _map.Width * GameMap.TileSize - player.Width);
 
-        if (IsColliding(player))
+        if (!IsSolidAt(
+                nextX,
+                nextX + player.Width,
+                player.Y + Epsilon,
+                player.Y + player.Height - Epsilon))
         {
-            player.X = previousX;
+            player.X = nextX;
+        }
+        else
+        {
             player.VelocityX = 0;
         }
 
-        // Если игрок всё ещё стоит на движущейся платформе,
-        // жёстко привязываем его к её поверхности.
+        if (IsTouchingHazard(player))
+        {
+            KillPlayer(player);
+            return;
+        }
+
+        // УДЕРЖАНИЕ НА ДВИЖУЩЕЙСЯ ПЛАТФОРМЕ
+
         if (currentPlatform != null)
         {
-            if (IsOverlappingPlatform(player, currentPlatform))
+            bool stillOnPlatform =
+                HasMovingPlatformSupport(player, currentPlatform);
+
+            if (stillOnPlatform)
             {
                 player.Y = currentPlatform.Y - player.Height;
                 player.VelocityY = 0;
                 player.IsOnGround = true;
 
-                if (IsTouchingHazard(player))
-                {
-                    KillPlayer(player);
-                    return;
-                }
-
                 return;
             }
 
-            // Игрок сошёл с края платформы.
             SetPlayerPlatform(player, null);
             player.IsOnGround = false;
         }
 
-        // Вертикальная физика.
-        float previousY = player.Y;
-        float previousBottom = previousY + player.Height;
+        // ПРОВЕРКА ОПОРЫ
 
-        float oldVelocityY = player.VelocityY;
+        if (player.IsOnGround && !HasStaticSupport(player))
+            player.IsOnGround = false;
+
+        // ВЕРТИКАЛЬНОЕ ДВИЖЕНИЕ
+
+        float previousTop = player.Y;
+        float previousBottom = player.Y + player.Height;
 
         player.VelocityY = Math.Min(
             player.VelocityY + Gravity * deltaTime,
             MaxFallSpeed);
 
-        player.Y += player.VelocityY * deltaTime;
+        float nextY = player.Y + player.VelocityY * deltaTime;
 
-        if (player.Y < 0)
+        if (nextY < 0)
         {
-            player.Y = 0;
+            nextY = 0;
 
             if (player.VelocityY < 0)
                 player.VelocityY = 0;
@@ -303,37 +427,179 @@ public class GameEngine
 
         player.IsOnGround = false;
 
-        // Сначала проверяем статичные платформы и блоки.
-        if (IsColliding(player))
+        if (player.VelocityY < 0)
         {
-            player.Y = previousY;
-            player.VelocityY = 0;
-
-            if (oldVelocityY >= 0)
-                player.IsOnGround = true;
-
-            SetPlayerPlatform(player, null);
+            ResolveHeadCollision(
+                player,
+                previousTop,
+                nextY);
         }
         else
         {
-            CheckMovingPlatformLanding(
+            bool landed = ResolveStaticLanding(
                 player,
                 previousBottom,
-                oldVelocityY);
+                nextY + player.Height);
+
+            if (!landed)
+            {
+                CheckMovingPlatformLanding(
+                    player,
+                    previousBottom,
+                    nextY + player.Height);
+            }
+
+            if (!player.IsOnGround)
+                player.Y = nextY;
         }
 
-        // Опасные жидкости.
         if (IsTouchingHazard(player))
         {
             KillPlayer(player);
             return;
         }
 
-        // Падение за пределы мира.
         float worldBottom = _map.Height * GameMap.TileSize;
 
-        if (player.Y > worldBottom + player.Height)
+        if (player.Y + player.Height >= worldBottom)
+        {
             KillPlayer(player);
+            return;
+        }
+    }
+
+    // ПРИЗЕМЛЕНИЕ НА СТАТИЧНУЮ ПОВЕРХНОСТЬ
+
+    private bool ResolveStaticLanding(
+        Player player,
+        float previousBottom,
+        float currentBottom)
+    {
+        int startY = Math.Max(
+            0,
+            (int)Math.Floor(
+                (previousBottom - Epsilon) / GameMap.TileSize));
+
+        int endY = Math.Min(
+            _map.Height - 1,
+            (int)Math.Floor(
+                currentBottom / GameMap.TileSize));
+
+        float left = player.X;
+        float right = player.X + player.Width;
+
+        for (int y = startY; y <= endY; y++)
+        {
+            float tileTop = y * GameMap.TileSize;
+
+            if (previousBottom > tileTop + Epsilon ||
+                currentBottom < tileTop)
+            {
+                continue;
+            }
+
+            int startX = Math.Max(
+                0,
+                (int)Math.Floor(left / GameMap.TileSize));
+
+            int endX = Math.Min(
+                _map.Width - 1,
+                (int)Math.Floor(
+                    (right - Epsilon) / GameMap.TileSize));
+
+            for (int x = startX; x <= endX; x++)
+            {
+                if (!IsSolidTile(x, y))
+                    continue;
+
+                float tileLeft = x * GameMap.TileSize;
+                float tileRight = tileLeft + GameMap.TileSize;
+
+                if (!OverlapsHorizontally(
+                        left,
+                        right,
+                        tileLeft,
+                        tileRight))
+                {
+                    continue;
+                }
+
+                player.Y = tileTop - player.Height;
+                player.VelocityY = 0;
+                player.IsOnGround = true;
+
+                SetPlayerPlatform(player, null);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // СТОЛКНОВЕНИЕ С ПОТОЛКОМ
+
+    private void ResolveHeadCollision(
+        Player player,
+        float previousTop,
+        float currentTop)
+    {
+        int startY = Math.Max(
+            0,
+            (int)Math.Floor(currentTop / GameMap.TileSize));
+
+        int endY = Math.Min(
+            _map.Height - 1,
+            (int)Math.Floor(
+                (previousTop - Epsilon) / GameMap.TileSize));
+
+        float left = player.X;
+        float right = player.X + player.Width;
+
+        for (int y = startY; y <= endY; y++)
+        {
+            float tileBottom = (y + 1) * GameMap.TileSize;
+
+            if (previousTop < tileBottom - Epsilon ||
+                currentTop > tileBottom)
+            {
+                continue;
+            }
+
+            int startX = Math.Max(
+                0,
+                (int)Math.Floor(left / GameMap.TileSize));
+
+            int endX = Math.Min(
+                _map.Width - 1,
+                (int)Math.Floor(
+                    (right - Epsilon) / GameMap.TileSize));
+
+            for (int x = startX; x <= endX; x++)
+            {
+                if (!IsSolidTile(x, y))
+                    continue;
+
+                float tileLeft = x * GameMap.TileSize;
+                float tileRight = tileLeft + GameMap.TileSize;
+
+                if (!OverlapsHorizontally(
+                        left,
+                        right,
+                        tileLeft,
+                        tileRight))
+                {
+                    continue;
+                }
+
+                player.Y = tileBottom;
+                player.VelocityY = 0;
+
+                return;
+            }
+        }
+
+        player.Y = currentTop;
     }
 
     // ПРИЗЕМЛЕНИЕ НА ДВИЖУЩИЕСЯ ПЛАТФОРМЫ
@@ -341,51 +607,37 @@ public class GameEngine
     private void CheckMovingPlatformLanding(
         Player player,
         float previousBottom,
-        float oldVelocityY)
+        float currentBottom)
     {
-        if (oldVelocityY < 0)
-            return;
-
-        float currentBottom = player.Y + player.Height;
-
         foreach (MovingPlatform platform in _map.MovingPlatforms)
         {
             (float oldX, float oldY) =
                 _previousPlatformPositions.TryGetValue(
                     platform,
-                    out var savedPosition)
-                    ? savedPosition
+                    out var oldPosition)
+                    ? oldPosition
                     : (platform.X, platform.Y);
 
-            float platformDeltaY = platform.Y - oldY;
+            bool crossedTop =
+                previousBottom <= oldY + Epsilon &&
+                currentBottom >= platform.Y - Epsilon;
 
-            float relativeMovement =
-                (currentBottom - previousBottom) - platformDeltaY;
-
-            bool crossedPlatformTop =
-                previousBottom <= oldY + 5f &&
-                currentBottom >= platform.Y - 2f;
-
-            // Проверяем горизонтальное пересечение с учётом
-            // движения самой платформы за этот шаг.
-            float sweptLeft = Math.Min(oldX, platform.X);
-            float sweptRight = Math.Max(
-                oldX + platform.Width,
-                platform.X + platform.Width);
-
-            bool overlapsHorizontally =
-                player.X + player.Width > sweptLeft + 2f &&
-                player.X < sweptRight - 2f;
-
-            bool movingDownRelativeToPlatform =
-                relativeMovement >= -0.5f;
-
-            if (!crossedPlatformTop ||
-                !overlapsHorizontally ||
-                !movingDownRelativeToPlatform)
-            {
+            if (!crossedTop)
                 continue;
-            }
+
+            float oldLeft = oldX;
+            float oldRight = oldX + platform.Width;
+
+            bool overlaps =
+                OverlapsHorizontally(
+                    player.X,
+                    player.X + player.Width,
+                    oldLeft,
+                    oldRight) ||
+                IsOverlappingPlatform(player, platform);
+
+            if (!overlaps)
+                continue;
 
             player.Y = platform.Y - player.Height;
             player.VelocityY = 0;
@@ -397,49 +649,7 @@ public class GameEngine
         }
     }
 
-    // СТОЛКНОВЕНИЯ СО СТАТИЧНЫМИ БЛОКАМИ
-
-    private bool IsColliding(Player player)
-    {
-        int startX = Math.Max(
-            0,
-            (int)Math.Floor(player.X / GameMap.TileSize));
-
-        int endX = Math.Min(
-            _map.Width - 1,
-            (int)Math.Floor(
-                (player.X + player.Width - 0.01f) /
-                GameMap.TileSize));
-
-        int startY = Math.Max(
-            0,
-            (int)Math.Floor(player.Y / GameMap.TileSize));
-
-        int endY = Math.Min(
-            _map.Height - 1,
-            (int)Math.Floor(
-                (player.Y + player.Height - 0.01f) /
-                GameMap.TileSize));
-
-        for (int y = startY; y <= endY; y++)
-        {
-            for (int x = startX; x <= endX; x++)
-            {
-                TileType tile = _map.Tiles[y, x];
-
-                if (tile == TileType.Ground ||
-                    tile == TileType.Stone ||
-                    tile == TileType.PitFloor)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    // ЖИДКОСТИ
+    // ОПАСНЫЕ ЖИДКОСТИ
 
     private bool IsTouchingHazard(Player player)
     {
@@ -450,7 +660,7 @@ public class GameEngine
         int endX = Math.Min(
             _map.Width - 1,
             (int)Math.Floor(
-                (player.X + player.Width - 0.01f) /
+                (player.X + player.Width - Epsilon) /
                 GameMap.TileSize));
 
         int startY = Math.Max(
@@ -460,10 +670,11 @@ public class GameEngine
         int endY = Math.Min(
             _map.Height - 1,
             (int)Math.Floor(
-                (player.Y + player.Height - 0.01f) /
+                (player.Y + player.Height - Epsilon) /
                 GameMap.TileSize));
 
-        bool isFirePlayer = ReferenceEquals(player, FirePlayer);
+        bool isFirePlayer =
+            ReferenceEquals(player, FirePlayer);
 
         for (int y = startY; y <= endY; y++)
         {
@@ -522,6 +733,8 @@ public class GameEngine
         player.VelocityY = 0;
         player.IsOnGround = true;
     }
+
+    // СБОР КРИСТАЛЛОВ
 
     private void CollectCrystals(Player player, CrystalType type)
     {

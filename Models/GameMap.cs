@@ -74,7 +74,8 @@ public class GameMap
         AddPlatform(29, 9, 3);
     }
 
-    // УРОВЕНЬ 2 
+    // УРОВЕНЬ 2
+
     private void GenerateVolcano()
     {
         AddPit(9, 3, TileType.Lava);
@@ -93,7 +94,7 @@ public class GameMap
         AddPlatform(26, 9, 4);
     }
 
-    // УРОВЕНЬ 3 
+    // УРОВЕНЬ 3
 
     private void GenerateSanctuary()
     {
@@ -297,7 +298,6 @@ public class GameMap
 
                 // ВЕРХНИЕ ПЛАТФОРМЫ
 
-
                 MovingPlatforms.Add(new MovingPlatform(
                     6 * TileSize,
                     11 * TileSize,
@@ -323,11 +323,15 @@ public class GameMap
         }
     }
 
-    // Точки спавна
+    // ТОЧКИ СПАВНА
 
     private void GenerateSpawnPoints()
     {
-        float spawnY = 12 * TileSize - 28;
+        // Высота появления рассчитана под хитбокс персонажа 32 пикселя.
+        // Нижняя граница персонажа совпадает с верхом платформы
+        // на 2-м и 3-м уровнях.
+
+        float spawnY = 12 * TileSize - 32;
 
         FireSpawnX = 40;
         FireSpawnY = spawnY;
