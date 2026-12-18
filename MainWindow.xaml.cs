@@ -1,114 +1,63 @@
 ﻿
 using System;
-using System.IO;
-using System.Text.Json;
 using System.Windows;
-using System.Windows.Controls;
 using ElementsGame.Views;
+using ElementsGame.ViewModels;
+using System.Reactive.Disposables;
 
 namespace ElementsGame;
 
 public partial class MainWindow : Window
 {
-    private int _unlockedLevel = 1;
+    private readonly MainWindowViewModel _viewModel;
 
-    private readonly string _progressDirectory =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "ElementsTwoSouls");
-
-    private string ProgressFile =>
-        Path.Combine(_progressDirectory, "progress.json");
+    private readonly CompositeDisposable _subscriptions = new();
 
     public MainWindow()
     {
         InitializeComponent();
 
-        LoadProgress();
-        UpdateLevelButtons();
-    }
+        _viewModel = new MainWindowViewModel();
 
-    private void LoadProgress()
-    {
-        try
-        {
-            if (!File.Exists(ProgressFile))
-            {
-                _unlockedLevel = 1;
-                return;
-            }
+        DataContext = _viewModel;
 
-            string json = File.ReadAllText(ProgressFile);
+        // Команда запуска последнего открытого уровня.
+        _viewModel.PlayCommand
+            .Subscribe(StartLevel)
+            .DisposeWith(_subscriptions);
 
-            ProgressData? data =
-                JsonSerializer.Deserialize<ProgressData>(json);
+        // Команды запуска отдельных уровней.
+        _viewModel.Level1Command
+            .Subscribe(StartLevel)
+            .DisposeWith(_subscriptions);
 
-            _unlockedLevel = Math.Clamp(
-                data?.UnlockedLevel ?? 1,
-                1,
-                3);
-        }
-        catch
-        {
-            _unlockedLevel = 1;
-        }
-    }
+        _viewModel.Level2Command
+            .Subscribe(StartLevel)
+            .DisposeWith(_subscriptions);
 
-    private void SaveProgress()
-    {
-        try
-        {
-            Directory.CreateDirectory(_progressDirectory);
+        _viewModel.Level3Command
+            .Subscribe(StartLevel)
+            .DisposeWith(_subscriptions);
 
-            ProgressData data = new()
-            {
-                UnlockedLevel = _unlockedLevel
-            };
+        // Команда отображения управления.
+        _viewModel.ControlsCommand
+            .Subscribe(_ => ShowControls())
+            .DisposeWith(_subscriptions);
 
-            string json = JsonSerializer.Serialize(data);
+        // Команда выхода из игры.
+        _viewModel.ExitCommand
+            .Subscribe(_ => Application.Current.Shutdown())
+            .DisposeWith(_subscriptions);
 
-            File.WriteAllText(ProgressFile, json);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(
-                $"Не удалось сохранить прогресс:\n{ex.Message}",
-                "Ошибка сохранения",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
-    }
+        // Обработка ошибок сохранения прогресса.
+        _viewModel.ProgressSaveFailed += OnProgressSaveFailed;
 
-    private void UpdateLevelButtons()
-    {
-        Level1Button.IsEnabled = true;
-        Level2Button.IsEnabled = _unlockedLevel >= 2;
-        Level3Button.IsEnabled = _unlockedLevel >= 3;
-
-        Level1Button.Opacity = 1;
-        Level2Button.Opacity = Level2Button.IsEnabled ? 1 : 0.4;
-        Level3Button.Opacity = Level3Button.IsEnabled ? 1 : 0.4;
-
-        ProgressText.Text =
-            $"Открыт уровень: {_unlockedLevel} из 3";
-    }
-
-    public void UnlockNextLevel(int completedLevel)
-    {
-        int newUnlockedLevel = Math.Min(3, completedLevel + 1);
-
-        if (newUnlockedLevel > _unlockedLevel)
-        {
-            _unlockedLevel = newUnlockedLevel;
-
-            SaveProgress();
-            UpdateLevelButtons();
-        }
+        Closed += MainWindow_Closed;
     }
 
     private void StartLevel(int level)
     {
-        if (level < 1 || level > _unlockedLevel)
+        if (level < 1 || level > _viewModel.UnlockedLevel)
             return;
 
         Hide();
@@ -118,27 +67,13 @@ public partial class MainWindow : Window
         game.Show();
     }
 
-    private void PlayButton_Click(object sender, RoutedEventArgs e)
+    // Вызывается GameView после прохождения уровня.
+    public void UnlockNextLevel(int completedLevel)
     {
-        StartLevel(_unlockedLevel);
+        _viewModel.UnlockNextLevel(completedLevel);
     }
 
-    private void Level1Button_Click(object sender, RoutedEventArgs e)
-    {
-        StartLevel(1);
-    }
-
-    private void Level2Button_Click(object sender, RoutedEventArgs e)
-    {
-        StartLevel(2);
-    }
-
-    private void Level3Button_Click(object sender, RoutedEventArgs e)
-    {
-        StartLevel(3);
-    }
-
-    private void ControlsButton_Click(object sender, RoutedEventArgs e)
+    private void ShowControls()
     {
         MessageBox.Show(
             "УПРАВЛЕНИЕ\n\n" +
@@ -154,13 +89,23 @@ public partial class MainWindow : Window
             MessageBoxImage.Information);
     }
 
-    private void ExitButton_Click(object sender, RoutedEventArgs e)
+    private void OnProgressSaveFailed(
+        object? sender,
+        string message)
     {
-        Application.Current.Shutdown();
+        MessageBox.Show(
+            $"Не удалось сохранить прогресс:\n{message}",
+            "Ошибка сохранения",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning);
     }
 
-    private class ProgressData
+    private void MainWindow_Closed(
+        object? sender,
+        EventArgs e)
     {
-        public int UnlockedLevel { get; set; } = 1;
+        _viewModel.ProgressSaveFailed -= OnProgressSaveFailed;
+
+        _subscriptions.Dispose();
     }
 }

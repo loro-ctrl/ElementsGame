@@ -55,14 +55,14 @@
                            Margin="0,0,0,8"/>
 
                 <TextBlock Text="A COOPERATIVE PLATFORMER"
-                        Foreground="#9CA8BD"
-                        FontSize="12"
-                        HorizontalAlignment="Center"
-                        Margin="0,0,0,35"/>
+                           Foreground="#9CA8BD"
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,35"/>
 
                 <Button Content="ИГРАТЬ"
                         Style="{StaticResource MenuButton}"
-                        Click="PlayButton_Click"/>
+                        Command="{Binding PlayCommand}"/>
 
                 <TextBlock Text="ВЫБОР УРОВНЯ"
                            Foreground="#FFD76A"
@@ -74,27 +74,26 @@
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center">
 
-                    <Button x:Name="Level1Button"
-                            Content="1&#10;ХРАМ"
+                    <Button Content="1&#10;ХРАМ"
                             Style="{StaticResource LevelButton}"
-                            Click="Level1Button_Click"/>
+                            Command="{Binding Level1Command}"/>
 
-                    <Button x:Name="Level2Button"
-                            Content="2&#10;ВУЛКАН"
+                    <Button Content="2&#10;ВУЛКАН"
                             Style="{StaticResource LevelButton}"
                             Margin="12,7"
-                            Click="Level2Button_Click"/>
+                            Command="{Binding Level2Command}"
+                            Opacity="{Binding Level2Opacity}"/>
 
-                    <Button x:Name="Level3Button"
-                            Content="3&#10;СВЯТИЛИЩЕ"
+                    <Button Content="3&#10;СВЯТИЛИЩЕ"
                             Style="{StaticResource LevelButton}"
-                            Click="Level3Button_Click"/>
+                            Command="{Binding Level3Command}"
+                            Opacity="{Binding Level3Opacity}"/>
                 </StackPanel>
 
                 <Button Content="УПРАВЛЕНИЕ"
                         Style="{StaticResource MenuButton}"
                         Margin="0,20,0,7"
-                        Click="ControlsButton_Click"/>
+                        Command="{Binding ControlsCommand}"/>
 
                 <Button Content="ВЫХОД"
                         Width="300"
@@ -106,10 +105,9 @@
                         FontWeight="Bold"
                         BorderThickness="0"
                         Cursor="Hand"
-                        Click="ExitButton_Click"/>
+                        Command="{Binding ExitCommand}"/>
 
-                <TextBlock x:Name="ProgressText"
-                           Text="Открыт уровень: 1 из 3"
+                <TextBlock Text="{Binding ProgressText}"
                            Foreground="#9CA8BD"
                            FontSize="12"
                            HorizontalAlignment="Center"
