@@ -1,5 +1,4 @@
-﻿
-using ElementsGame.Models;
+﻿using ElementsGame.Models;
 using System;
 using System.Collections.Generic;
 using System.Windows.Input;
@@ -269,10 +268,6 @@ public class GameEngine
 
         int tileY = (int)Math.Floor(
             (bottom + 1f) / GameMap.TileSize);
-
-        // Две опорные точки под ногами.
-        // Персонаж теряет опору, когда одна из них
-        // перестаёт находиться над твёрдой поверхностью.
 
         float leftFoot = player.X + player.Width * 0.2f;
         float rightFoot = player.X + player.Width * 0.8f;
@@ -653,18 +648,34 @@ public class GameEngine
 
     private bool IsTouchingHazard(Player player)
     {
+        bool isFirePlayer =
+            ReferenceEquals(player, FirePlayer);
+
+        // Дополнительная область проверки под ногами.
         const float hazardPaddingBottom = 2f;
 
-        float hazardLeft = player.X;
-        float hazardRight = player.X + player.Width;
+        // Уменьшение хитбокса только для Воды.
+        // Для Огня отступы равны нулю,
+        // поэтому его столкновения не изменятся.
+        float horizontalInset = isFirePlayer ? 0f : 6f;
+        float topInset = isFirePlayer ? 0f : 3f;
 
-        float hazardTop = player.Y;
+        float hazardLeft =
+            player.X + horizontalInset;
+
+        float hazardRight =
+            player.X + player.Width - horizontalInset;
+
+        float hazardTop =
+            player.Y + topInset;
+
         float hazardBottom =
             player.Y + player.Height + hazardPaddingBottom;
 
         int startX = Math.Max(
             0,
-            (int)Math.Floor(hazardLeft / GameMap.TileSize));
+            (int)Math.Floor(
+                hazardLeft / GameMap.TileSize));
 
         int endX = Math.Min(
             _map.Width - 1,
@@ -673,15 +684,13 @@ public class GameEngine
 
         int startY = Math.Max(
             0,
-            (int)Math.Floor(hazardTop / GameMap.TileSize));
+            (int)Math.Floor(
+                hazardTop / GameMap.TileSize));
 
         int endY = Math.Min(
             _map.Height - 1,
             (int)Math.Floor(
                 (hazardBottom - Epsilon) / GameMap.TileSize));
-
-        bool isFirePlayer =
-            ReferenceEquals(player, FirePlayer);
 
         for (int y = startY; y <= endY; y++)
         {
@@ -689,9 +698,11 @@ public class GameEngine
             {
                 TileType tile = _map.Tiles[y, x];
 
+                // Огонь погибает от воды.
                 if (isFirePlayer && tile == TileType.Water)
                     return true;
 
+                // Вода погибает от лавы.
                 if (!isFirePlayer && tile == TileType.Lava)
                     return true;
             }
