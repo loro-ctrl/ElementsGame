@@ -31,34 +31,30 @@ public class GameMap
 
         Tiles = new TileType[Height, Width];
 
-        GenerateLevel();
+        switch (Level)
+        {
+            case 1:
+                GenerateLevelTemple();
+                break;
+
+            case 2:
+                GenerateLevelVolcano();
+                break;
+
+            case 3:
+                GenerateLevelSanctuary();
+                break;
+        }
+
         GenerateCrystals();
         GenerateDoors();
         GenerateMovingPlatforms();
         GenerateSpawnPoints();
     }
 
-    private void GenerateLevel()
-    {
-        switch (Level)
-        {
-            case 1:
-                GenerateTemple();
-                break;
-
-            case 2:
-                GenerateVolcano();
-                break;
-
-            case 3:
-                GenerateSanctuary();
-                break;
-        }
-    }
-
     // УРОВЕНЬ 1
 
-    private void GenerateTemple()
+    private void GenerateLevelTemple()
     {
         AddGround(0, 12);
         AddGround(17, 7);
@@ -77,7 +73,7 @@ public class GameMap
 
     // УРОВЕНЬ 2
 
-    private void GenerateVolcano()
+    private void GenerateLevelVolcano()
     {
         AddGround(0, 8);
         AddGround(13, 5);
@@ -102,7 +98,7 @@ public class GameMap
 
     // УРОВЕНЬ 3
 
-    private void GenerateSanctuary()
+    private void GenerateLevelSanctuary()
     {
         AddGround(0, 3);
         AddGround(9, 1);
