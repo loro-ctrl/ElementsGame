@@ -499,14 +499,11 @@ public class PlayerRenderer
             image,
             player.Y + player.Height - visibleBottomY);
 
-        // ОТОБРАЖЕНИЕ НАСТОЯЩЕГО ФИЗИЧЕСКОГО ХИТБОКСА
-
-/*      hitbox.Width = player.Width;
-        hitbox.Height = player.Height;
-
-        Canvas.SetLeft(hitbox, player.X);
-        Canvas.SetTop(hitbox, player.Y);
-*/    
+        //Видимость хитбокса
+        //hitbox.Width = player.Width;
+        //hitbox.Height = player.Height;
+        //Canvas.SetLeft(hitbox, player.X);
+        //Canvas.SetTop(hitbox, player.Y);
     }
 
     private void UpdateCrystals(
