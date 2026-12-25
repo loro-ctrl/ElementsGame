@@ -327,6 +327,13 @@ public class GameEngine
         MovingPlatform? currentPlatform =
             GetPlayerPlatform(player);
 
+        if (!player.IsOnGround)
+        {
+            player.IsOnGround = HasStaticSupport(player) ||
+                (currentPlatform != null &&
+                 HasMovingPlatformSupport(player, currentPlatform));
+        }
+
         // ПРЫЖОК
 
         if (jumpPressed && player.IsOnGround)
