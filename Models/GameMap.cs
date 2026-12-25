@@ -40,9 +40,6 @@ public class GameMap
 
     private void GenerateLevel()
     {
-        for (int x = 0; x < Width; x++)
-            Tiles[13, x] = TileType.Ground;
-
         switch (Level)
         {
             case 1:
@@ -63,6 +60,10 @@ public class GameMap
 
     private void GenerateTemple()
     {
+        AddGround(0, 12);
+        AddGround(17, 7);
+        AddGround(29, 11);
+
         AddPit(13, 3, TileType.Lava);
         AddPit(25, 3, TileType.Water);
 
@@ -78,6 +79,11 @@ public class GameMap
 
     private void GenerateVolcano()
     {
+        AddGround(0, 8);
+        AddGround(13, 5);
+        AddGround(23, 5);
+        AddGround(33, 7);
+
         AddPit(9, 3, TileType.Lava);
         AddPit(19, 3, TileType.Water);
         AddPit(29, 3, TileType.Lava);
@@ -98,6 +104,13 @@ public class GameMap
 
     private void GenerateSanctuary()
     {
+        AddGround(0, 3);
+        AddGround(9, 1);
+        AddGround(17, 1);
+        AddGround(24, 1);
+        AddGround(32, 1);
+        AddGround(39, 1);
+
         AddPit(4, 4, TileType.Water);
         AddPit(11, 5, TileType.Lava);
         AddPit(19, 4, TileType.Water);
@@ -120,6 +133,15 @@ public class GameMap
     }
 
     // ОБЩИЕ МЕТОДЫ КАРТЫ
+
+    private void AddGround(int startX, int length)
+    {
+        for (int x = startX; x < startX + length; x++)
+        {
+            if (x >= 0 && x < Width)
+                Tiles[13, x] = TileType.Ground;
+        }
+    }
 
     private void AddPit(int startX, int length, TileType liquid)
     {
