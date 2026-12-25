@@ -651,26 +651,20 @@ public class GameEngine
         bool isFirePlayer =
             ReferenceEquals(player, FirePlayer);
 
-        // Дополнительная область проверки под ногами.
-        const float hazardPaddingBottom = 2f;
-
-        // Уменьшение хитбокса только для Воды.
-        // Для Огня отступы равны нулю,
-        // поэтому его столкновения не изменятся.
-        float horizontalInset = isFirePlayer ? 0f : 6f;
-        float topInset = isFirePlayer ? 0f : 3f;
+        const float hazardInsetX = 3f;
+        const float hazardInsetY = 4f;
 
         float hazardLeft =
-            player.X + horizontalInset;
+            player.X + hazardInsetX;
 
         float hazardRight =
-            player.X + player.Width - horizontalInset;
+            player.X + player.Width - hazardInsetX;
 
         float hazardTop =
-            player.Y + topInset;
+            player.Y + hazardInsetY;
 
         float hazardBottom =
-            player.Y + player.Height + hazardPaddingBottom;
+            player.Y + player.Height - hazardInsetY;
 
         int startX = Math.Max(
             0,
