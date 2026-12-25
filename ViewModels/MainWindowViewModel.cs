@@ -36,7 +36,7 @@ public class MainWindowViewModel : ReactiveObject
     }
 
     public string ProgressText =>
-        $"Открыт уровень: {UnlockedLevel} из 3";
+        $"Открыт уровень: {UnlockedLevel} из 3"; //
 
     public double Level2Opacity =>
         UnlockedLevel >= 2 ? 1.0 : 0.4;
