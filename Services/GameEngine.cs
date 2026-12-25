@@ -269,24 +269,22 @@ public class GameEngine
         int tileY = (int)Math.Floor(
             (bottom + 1f) / GameMap.TileSize);
 
-        int startX = Math.Max(
-            0,
-            (int)Math.Floor(
-                (player.X + Epsilon) / GameMap.TileSize));
+        return HasStaticSupportOnRow(player, tileY);
+    }
 
-        int endX = Math.Min(
-            _map.Width - 1,
-            (int)Math.Floor(
-                (player.X + player.Width - Epsilon) /
-                GameMap.TileSize));
+    private bool HasStaticSupportOnRow(Player player, int tileY)
+    {
+        float leftFoot = player.X + player.Width * 0.2f;
+        float rightFoot = player.X + player.Width * 0.8f;
 
-        for (int x = startX; x <= endX; x++)
-        {
-            if (IsSolidTile(x, tileY))
-                return true;
-        }
+        int leftTileX = (int)Math.Floor(
+            leftFoot / GameMap.TileSize);
 
-        return false;
+        int rightTileX = (int)Math.Floor(
+            rightFoot / GameMap.TileSize);
+
+        return IsSolidTile(leftTileX, tileY) &&
+               IsSolidTile(rightTileX, tileY);
     }
 
     // ПРОВЕРКА ОПОРЫ НА ДВИЖУЩЕЙСЯ ПЛАТФОРМЕ
@@ -300,25 +298,24 @@ public class GameEngine
         if (Math.Abs(bottom - platform.Y) >= 2f)
             return false;
 
-        float platformLeft = platform.X;
-        float platformRight = platform.X + platform.Width;
-
-        return OverlapsHorizontally(
-            player.X,
-            player.X + player.Width,
-            platformLeft,
-            platformRight);
-    }
-
-    private bool IsOverlappingPlatform(
-        Player player,
-        MovingPlatform platform)
-    {
-        return OverlapsHorizontally(
-            player.X,
-            player.X + player.Width,
+        return HasBothFeetOnPlatform(
+            player,
             platform.X,
             platform.X + platform.Width);
+    }
+
+    private bool HasBothFeetOnPlatform(
+        Player player,
+        float platformLeft,
+        float platformRight)
+    {
+        float leftFoot = player.X + player.Width * 0.2f;
+        float rightFoot = player.X + player.Width * 0.8f;
+
+        return leftFoot >= platformLeft - Epsilon &&
+               leftFoot <= platformRight + Epsilon &&
+               rightFoot >= platformLeft - Epsilon &&
+               rightFoot <= platformRight + Epsilon;
     }
 
     // ФИЗИКА ПЕРСОНАЖА
@@ -492,53 +489,24 @@ public class GameEngine
             (int)Math.Floor(
                 currentBottom / GameMap.TileSize));
 
-        float left = player.X;
-        float right = player.X + player.Width;
-
         for (int y = startY; y <= endY; y++)
         {
             float tileTop = y * GameMap.TileSize;
 
             if (previousBottom > tileTop + Epsilon ||
-                currentBottom < tileTop)
+                currentBottom < tileTop ||
+                !HasStaticSupportOnRow(player, y))
             {
                 continue;
             }
 
-            int startX = Math.Max(
-                0,
-                (int)Math.Floor(left / GameMap.TileSize));
+            player.Y = tileTop - player.Height;
+            player.VelocityY = 0;
+            player.IsOnGround = true;
 
-            int endX = Math.Min(
-                _map.Width - 1,
-                (int)Math.Floor(
-                    (right - Epsilon) / GameMap.TileSize));
+            SetPlayerPlatform(player, null);
 
-            for (int x = startX; x <= endX; x++)
-            {
-                if (!IsSolidTile(x, y))
-                    continue;
-
-                float tileLeft = x * GameMap.TileSize;
-                float tileRight = tileLeft + GameMap.TileSize;
-
-                if (!OverlapsHorizontally(
-                        left,
-                        right,
-                        tileLeft,
-                        tileRight))
-                {
-                    continue;
-                }
-
-                player.Y = tileTop - player.Height;
-                player.VelocityY = 0;
-                player.IsOnGround = true;
-
-                SetPlayerPlatform(player, null);
-
-                return true;
-            }
+            return true;
         }
 
         return false;
@@ -632,18 +600,17 @@ public class GameEngine
             if (!crossedTop)
                 continue;
 
-            float oldLeft = oldX;
-            float oldRight = oldX + platform.Width;
+            bool hasSupport =
+                HasBothFeetOnPlatform(
+                    player,
+                    oldX,
+                    oldX + platform.Width) ||
+                HasBothFeetOnPlatform(
+                    player,
+                    platform.X,
+                    platform.X + platform.Width);
 
-            bool overlaps =
-                OverlapsHorizontally(
-                    player.X,
-                    player.X + player.Width,
-                    oldLeft,
-                    oldRight) ||
-                IsOverlappingPlatform(player, platform);
-
-            if (!overlaps)
+            if (!hasSupport)
                 continue;
 
             player.Y = platform.Y - player.Height;
