@@ -269,17 +269,24 @@ public class GameEngine
         int tileY = (int)Math.Floor(
             (bottom + 1f) / GameMap.TileSize);
 
-        float leftFoot = player.X + player.Width * 0.2f;
-        float rightFoot = player.X + player.Width * 0.8f;
+        int startX = Math.Max(
+            0,
+            (int)Math.Floor(
+                (player.X + Epsilon) / GameMap.TileSize));
 
-        int leftTileX = (int)Math.Floor(
-            leftFoot / GameMap.TileSize);
+        int endX = Math.Min(
+            _map.Width - 1,
+            (int)Math.Floor(
+                (player.X + player.Width - Epsilon) /
+                GameMap.TileSize));
 
-        int rightTileX = (int)Math.Floor(
-            rightFoot / GameMap.TileSize);
+        for (int x = startX; x <= endX; x++)
+        {
+            if (IsSolidTile(x, tileY))
+                return true;
+        }
 
-        return IsSolidTile(leftTileX, tileY) &&
-               IsSolidTile(rightTileX, tileY);
+        return false;
     }
 
     // ПРОВЕРКА ОПОРЫ НА ДВИЖУЩЕЙСЯ ПЛАТФОРМЕ
@@ -293,16 +300,14 @@ public class GameEngine
         if (Math.Abs(bottom - platform.Y) >= 2f)
             return false;
 
-        float leftFoot = player.X + player.Width * 0.2f;
-        float rightFoot = player.X + player.Width * 0.8f;
-
         float platformLeft = platform.X;
         float platformRight = platform.X + platform.Width;
 
-        return leftFoot >= platformLeft - Epsilon &&
-               leftFoot <= platformRight + Epsilon &&
-               rightFoot >= platformLeft - Epsilon &&
-               rightFoot <= platformRight + Epsilon;
+        return OverlapsHorizontally(
+            player.X,
+            player.X + player.Width,
+            platformLeft,
+            platformRight);
     }
 
     private bool IsOverlappingPlatform(
