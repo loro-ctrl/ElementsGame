@@ -20,3 +20,9 @@ public class Crystal
         IsCollected = false;
     }
 }
+
+public enum CrystalType
+{
+    Fire,
+    Water
+}
