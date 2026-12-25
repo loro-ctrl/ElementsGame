@@ -11,10 +11,10 @@ public class Player
     public float VelocityX { get; set; }
     public float VelocityY { get; set; }
 
-    // Ширина физического хитбокса
-    public float Width { get; } = 15;
+    // Ширина хитбокса соответствует ширине видимой части спрайта.
+    public float Width { get; } = 44;
 
-    // Высота физического хитбокса
+    // Высота хитбокса
     public float Height { get; } = 32;
 
     public bool IsOnGround { get; set; }
