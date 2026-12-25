@@ -11,11 +11,14 @@ public class MainWindowViewModel : ReactiveObject
 {
     private int _unlockedLevel = 1;
 
-    private const string ProgressDirectory =
-        @"C:\Users\Boris\source\repos\ElementsGame\ElementsGame";
+    private readonly string _progressDirectory =
+        Path.Combine(
+            Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData),
+            "ElementsTwoSouls");
 
     private string ProgressFile =>
-        Path.Combine(ProgressDirectory, "progress.json");
+        Path.Combine(_progressDirectory, "progress.json");
 
     public int UnlockedLevel
     {
@@ -118,7 +121,7 @@ public class MainWindowViewModel : ReactiveObject
     {
         try
         {
-            Directory.CreateDirectory(ProgressDirectory);
+            Directory.CreateDirectory(_progressDirectory);
 
             ProgressData data = new()
             {
