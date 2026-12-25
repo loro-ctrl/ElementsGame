@@ -184,14 +184,14 @@ public class GameMap
                 break;
 
             case 3:
-                AddCrystal(1, 12, CrystalType.Fire);
+                AddCrystal(6, 12, CrystalType.Fire);
                 AddCrystal(10, 6, CrystalType.Fire);
                 AddCrystal(22, 5, CrystalType.Fire);
                 AddCrystal(19, 4, CrystalType.Fire);
 
                 AddCrystal(28, 7, CrystalType.Water);
                 AddCrystal(35, 6, CrystalType.Water);
-                AddCrystal(37, 12, CrystalType.Water);
+                AddCrystal(31, 12, CrystalType.Water);
                 AddCrystal(15, 8, CrystalType.Water);
                 break;
         }

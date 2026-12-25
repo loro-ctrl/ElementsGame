@@ -19,8 +19,8 @@ public class GameEngine
     public Player FirePlayer { get; }
     public Player WaterPlayer { get; }
 
-    public int FireCrystalsCollected { get; private set; }
-    public int WaterCrystalsCollected { get; private set; }
+    public int FireCrystalsCollected { get; private set; } = 0;
+    public int WaterCrystalsCollected { get; private set; } = 0;
 
     public const int StartingLives = 3;
 
